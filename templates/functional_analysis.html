@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}FIELDNOTES — Functional Analysis{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <div class="page-intro__top">
+      <span class="eyebrow">Module 02 · General TP53 Classification Experiment</span>
+      <span class="tag tag--dev">Development State · Models Not Trained</span>
+    </div>
+    <h1 class="page-intro__title">Functional Analysis</h1>
+    <p class="lead">
+      Evaluation workspace for testing whether independently derived sequence and physicochemical
+      features predict <code>TransactivationClass</code> on previously unseen residue positions.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-editorial">
+    <div>
+      <span class="eyebrow">Audited Label Counts · MutationView_r21.csv</span>
+      <h3>Unique Labeled Canonical Missense Variants</h3>
+      <p class="prose">
+        Counts below come directly from the Phase 1 read-only audit after deduplicating multiple
+        nucleotide changes to <strong>2,308 unique missense variants</strong> across
+        <strong>391 residue positions</strong> (codons 2–393, excluding unlabeled codon 72).
+      </p>
+
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>TransactivationClass</th>
+              <th class="num">Unique Variants</th>
+              <th class="num">Share</th>
+              <th class="num">Unique Codons</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>functional</code></td>
+              <td class="num">1,148</td>
+              <td class="num">49.74%</td>
+              <td class="num">309</td>
+            </tr>
+            <tr>
+              <td><code>partially functional</code></td>
+              <td class="num">582</td>
+              <td class="num">25.22%</td>
+              <td class="num">248</td>
+            </tr>
+            <tr>
+              <td><code>non-functional</code></td>
+              <td class="num">493</td>
+              <td class="num">21.36%</td>
+              <td class="num">168</td>
+            </tr>
+            <tr>
+              <td><code>supertrans</code></td>
+              <td class="num">85</td>
+              <td class="num">3.68%</td>
+              <td class="num">49</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="specimen-panel">
+      <div class="specimen-panel__header">
+        <span class="specimen-panel__title">Experiment Readiness</span>
+        <span class="tag tag--dev">0 Models Trained</span>
+      </div>
+      <dl class="spec-list">
+        <div class="spec-list__row">
+          <dt>Validation Scheme</dt>
+          <dd>StratifiedGroupKFold (5 folds)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Group Key</dt>
+          <dd>Parsed residue position</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Candidate Models</dt>
+          <dd>Logistic Regression · Random Forest</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Planned Metrics</dt>
+          <dd>Macro-F1 · Balanced Acc · CM</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Reported Results</dt>
+          <dd>Pending Phase 3 training</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

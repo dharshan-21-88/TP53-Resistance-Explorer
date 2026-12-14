@@ -1,0 +1,66 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual and Conda environments
+.venv/
+.conda-env/
+venv/
+env/
+ENV/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Flask local/environment files
+.env
+.flaskenv
+instance/
+
+# Raw and processed datasets (keep directory placeholder)
+data/*.csv
+data/*.tsv
+data/*.xlsx
+data/*.zip
+data/*.gz
+data/*.parquet
+data/*.pdb
+data/*.cif
+!data/.gitkeep
+
+# Saved trained models (keep directory placeholder)
+models/*.joblib
+models/*.pkl
+models/*.sav
+models/*.onnx
+!models/.gitkeep
+
+# Generated reports and figures (keep directory placeholder)
+reports/*.png
+reports/*.pdf
+reports/*.csv
+reports/*.json
+reports/*.html
+!reports/.gitkeep
+
+# Static generated plot images (optional future outputs)
+static/images/*.png
+!static/images/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

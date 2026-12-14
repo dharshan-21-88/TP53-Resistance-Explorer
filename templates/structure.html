@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}FIELDNOTES — Structure Viewer{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <div class="page-intro__top">
+      <span class="eyebrow">Module 03 · Structural Context</span>
+      <span class="tag tag--dev">Development State · Viewer Integration Pending</span>
+    </div>
+    <h1 class="page-intro__title">Structure Viewer</h1>
+    <p class="lead">
+      Planned structural exploration module mapping TP53 Y220C and secondary alterations onto
+      experimental crystal coordinates using Biopython.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-editorial">
+    <div class="specimen-panel">
+      <div class="specimen-panel__header">
+        <span class="specimen-panel__title">Reference Structure Specification</span>
+        <span class="tag">PDB 9BR4</span>
+      </div>
+      <dl class="spec-list">
+        <div class="spec-list__row">
+          <dt>PDB Identifier</dt>
+          <dd>9BR4 (planned reference)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Protein State</dt>
+          <dd>p53 Y220C DNA-binding domain</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Co-crystallized Ligand</dt>
+          <dd>PC-9859</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Parser Planned</dt>
+          <dd>Biopython (Bio.PDB)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>3D Canvas Status</dt>
+          <dd>Not yet connected</dd>
+        </div>
+      </dl>
+    </div>
+
+    <aside class="epistemic-note">
+      <div class="epistemic-note__title">Mandatory Structural Caveats</div>
+      <p>
+        PDB <code>9BR4</code> captures p53 Y220C in complex with <strong>PC-9859</strong>, which
+        is not identical to clinical rezatapopt (PC14586).
+      </p>
+      <p>
+        Measured residue-to-ligand proximity provides spatial context only. Proximity alone does not
+        prove altered drug binding or clinical resistance.
+      </p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

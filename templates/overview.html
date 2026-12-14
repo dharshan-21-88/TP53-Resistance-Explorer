@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}FIELDNOTES — Overview | Exploratory TP53 Mutation Research Platform{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container grid-editorial">
+    <div>
+      <span class="eyebrow">Computational Biology · TP53 Y220C Research</span>
+      <h1 class="hero__title">
+        Investigating TP53 missense function and Y220C secondary alterations.
+      </h1>
+      <p class="lead">
+        FIELDNOTES is an academic research workspace combining sequence-derived physicochemical
+        analysis, NCI TP53 functional assay records, structural context, and curated literature
+        on p53-Y220C reactivators such as rezatapopt (PC14586).
+      </p>
+      <p class="prose">
+        Every module is built to separate verified experimental observations from computational
+        hypotheses and open questions—without clinical claims or black-box predictions.
+      </p>
+
+      <div class="btn-group hero__actions">
+        <a class="btn btn-primary" href="{{ url_for('mutations') }}">Open Mutation Explorer</a>
+        <a class="btn btn-secondary" href="#scientific-scope">Read Scientific Boundaries</a>
+      </div>
+    </div>
+
+    <aside class="specimen-panel specimen-panel--secondary" aria-label="Project baseline specification">
+      <div class="specimen-panel__header">
+        <span class="specimen-panel__title">Research Baseline · Phase 1 Audit</span>
+        <span class="tag tag--sage">Verified CSVs</span>
+      </div>
+
+      <dl class="spec-list">
+        <div class="spec-list__row">
+          <dt>Target Gene</dt>
+          <dd>TP53 (17p13.1)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Focal Variant</dt>
+          <dd>p.Y220C (c.659A&gt;G)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Reactivator Focus</dt>
+          <dd>Rezatapopt (PC14586)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>MutationView r21</dt>
+          <dd>24,253 rows · 81 cols</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>FunctionIshioka r21</dt>
+          <dd>2,314 missense variants</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Labeled Unique Missense</dt>
+          <dd>2,308 variants · 391 codons</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>ML Training Status</dt>
+          <dd>Not yet trained</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container question-block">
+    <div>
+      <span class="eyebrow">Proposed ML Experiment</span>
+      <h2>Primary Research Question</h2>
+      <p>
+        Planned models evaluate generalization strictly across <strong>unseen residue positions</strong>
+        so identical codons never appear in both training and validation folds.
+      </p>
+      <div class="method-pills">
+        <span class="tag">Logistic Regression</span>
+        <span class="tag">Random Forest</span>
+        <span class="tag tag--sage">StratifiedGroupKFold</span>
+        <span class="tag">TransactivationClass</span>
+      </div>
+    </div>
+
+    <div>
+      <blockquote class="question-block__quote">
+        “Can independently derived amino-acid sequence, physicochemical and positional features
+        predict general TP53 functional classification when evaluated on previously unseen residue positions?”
+      </blockquote>
+
+      <div class="epistemic-note epistemic-note--sage">
+        <div class="epistemic-note__title">Anti-Leakage &amp; Label Integrity Protocol</div>
+        <p>
+          Input features will be restricted to residue position, wild-type and replacement amino
+          acids, BLOSUM62 score, Grantham distance, physicochemical deltas, and canonical protein
+          domains. Experimental assay columns (<code>WAF1nWT</code>–<code>P53R2nWT</code>) and
+          external predictors (<code>REVEL</code>, <code>SIFTClass</code>, <code>Polyphen2</code>)
+          are excluded. All four <code>TransactivationClass</code> labels—including
+          <code>supertrans</code>—remain separate.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Platform Architecture</span>
+      <h2>Planned Research Modules</h2>
+      <p class="prose">
+        The navigation shell links all five modules. Modules outside the Overview are currently in
+        clearly labeled development states until dataset preprocessing, model training, and structural
+        pipelines are approved.
+      </p>
+    </div>
+
+    <div class="module-index">
+      <article class="module-row">
+        <div class="module-row__num">01</div>
+        <h3 class="module-row__title">Mutation Explorer</h3>
+        <p class="module-row__desc">
+          Inspect canonical single-residue TP53 missense variants, residue positions parsed from
+          <code>AAchange</code>, and independently derived physicochemical descriptors.
+        </p>
+        <div class="module-row__meta">
+          <span class="tag tag--dev">In Development</span>
+          <a href="{{ url_for('mutations') }}">View module →</a>
+        </div>
+      </article>
+
+      <article class="module-row">
+        <div class="module-row__num">02</div>
+        <h3 class="module-row__title">Functional Analysis</h3>
+        <p class="module-row__desc">
+          Examine NCI <code>TransactivationClass</code> distributions and compare residue-grouped
+          classification baselines (macro-F1, balanced accuracy, per-class recall, confusion matrices).
+        </p>
+        <div class="module-row__meta">
+          <span class="tag tag--dev">In Development</span>
+          <a href="{{ url_for('functional_analysis') }}">View module →</a>
+        </div>
+      </article>
+
+      <article class="module-row">
+        <div class="module-row__num">03</div>
+        <h3 class="module-row__title">Structure Viewer</h3>
+        <p class="module-row__desc">
+          Explore spatial context on p53 Y220C structural coordinates (PDB <code>9BR4</code>,
+          bound to tool compound PC-9859) using Biopython-parsed residue distances.
+        </p>
+        <div class="module-row__meta">
+          <span class="tag tag--dev">In Development</span>
+          <a href="{{ url_for('structure') }}">View module →</a>
+        </div>
+      </article>
+
+      <article class="module-row">
+        <div class="module-row__num">04</div>
+        <h3 class="module-row__title">Evidence &amp; Literature</h3>
+        <p class="module-row__desc">
+          Structured synthesis of secondary on-target alterations from de la Cruz et al. (2026),
+          distinguishing established clinical/experimental findings from hypotheses and unknowns.
+        </p>
+        <div class="module-row__meta">
+          <span class="tag tag--dev">In Development</span>
+          <a href="{{ url_for('evidence') }}">View module →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="scientific-scope">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Scientific Accuracy Standards</span>
+      <h2>Core Interpretive Boundaries</h2>
+      <p class="prose">
+        To maintain scientific rigor during academic evaluation, FIELDNOTES enforces four explicit
+        distinctions across every interface.
+      </p>
+    </div>
+
+    <div class="distinction-list">
+      <article class="distinction-item">
+        <div class="distinction-item__label">Distinction 01</div>
+        <h3 class="distinction-item__heading">General p53 function ≠ drug resistance</h3>
+        <p>
+          Yeast transactivation loss in the NCI TP53 Database measures general baseline p53 activity,
+          not resistance to p53-Y220C reactivators such as rezatapopt (PC14586).
+        </p>
+      </article>
+
+      <article class="distinction-item">
+        <div class="distinction-item__label">Distinction 02</div>
+        <h3 class="distinction-item__heading">Laboratory association ≠ clinical proof</h3>
+        <p>
+          A secondary alteration observed in preclinical or cellular models is not automatically
+          established as a driver of clinical resistance in treated patients.
+        </p>
+      </article>
+
+      <article class="distinction-item">
+        <div class="distinction-item__label">Distinction 03</div>
+        <h3 class="distinction-item__heading">Structural proximity ≠ altered binding</h3>
+        <p>
+          A residue located near the Y220C cavity remains a mechanistic hypothesis unless direct
+          biophysical or experimental assays demonstrate altered drug engagement.
+        </p>
+      </article>
+
+      <article class="distinction-item">
+        <div class="distinction-item__label">Distinction 04</div>
+        <h3 class="distinction-item__heading">PDB 9BR4 (PC-9859) ≠ clinical rezatapopt</h3>
+        <p>
+          Structural context referencing PDB <code>9BR4</code> shows p53 Y220C complexed with
+          PC-9859, which is not identical to clinical rezatapopt and alone cannot prove resistance.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

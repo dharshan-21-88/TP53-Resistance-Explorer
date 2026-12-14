@@ -1,0 +1,19 @@
+# Web backend
+Flask>=3.1,<4.0
+
+# Data handling and numerical computing
+pandas>=2.3,<4.0
+numpy>=2.3,<3.0
+
+# Machine learning and model serialization
+scikit-learn>=1.7,<2.0
+joblib>=1.5,<2.0
+
+# Plotting and visualization
+matplotlib>=3.10,<4.0
+
+# Bioinformatics (sequence utilities, substitution matrices, PDB structure parsing)
+biopython>=1.84,<2.0
+
+# Unit testing
+pytest>=8.0,<10.0

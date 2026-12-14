@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}FIELDNOTES — Mutation Explorer{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <div class="page-intro__top">
+      <span class="eyebrow">Module 01 · Sequence &amp; Physicochemical Features</span>
+      <span class="tag tag--dev">Development State · Preprocessing Pending</span>
+    </div>
+    <h1 class="page-intro__title">Mutation Explorer</h1>
+    <p class="lead">
+      Planned interface for querying TP53 single-residue missense variants and inspecting
+      independently derived amino-acid, positional, and physicochemical descriptors.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-editorial">
+    <div>
+      <div class="specimen-panel">
+        <div class="specimen-panel__header">
+          <span class="specimen-panel__title">Planned Query Interface</span>
+          <span class="tag tag--dev">Awaiting Phase 2 Pipeline</span>
+        </div>
+
+        <form class="form-grid" onsubmit="return false;" aria-label="Planned mutation query controls">
+          <div class="field">
+            <label class="field__label" for="variant-input">Variant (AAchange)</label>
+            <input
+              id="variant-input"
+              class="input input--mono"
+              type="text"
+              placeholder="e.g. Y220C, R248W"
+              disabled
+            >
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="domain-select">TP53 Protein Domain</label>
+            <select id="domain-select" class="select" disabled>
+              <option>All canonical domains (Phase 2)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <button class="btn btn-primary" type="button" disabled aria-disabled="true">
+              Inspect Variant
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside class="epistemic-note">
+      <div class="epistemic-note__title">Why Controls Are Disabled</div>
+      <p>
+        Dataset preprocessing and feature engineering have not been implemented yet. No placeholder
+        variant scores or synthetic predictions are displayed here.
+      </p>
+      <p>
+        Once approved, this module will parse <code>AAchange</code> strictly across the 20 canonical
+        amino acids (<code>ACDEFGHIKLMNPQRSTVWY</code>) to exclude 688 nonsense <code>X</code> entries
+        identified during the Phase 1 audit.
+      </p>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Planned Feature Specification</span>
+      <h2>Independently Derived Inputs</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Feature Group</th>
+            <th>Planned Variables</th>
+            <th>Source / Derivation</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Identity &amp; Position</td>
+            <td><code>wt_aa</code>, <code>mut_aa</code>, <code>position</code>, protein domain</td>
+            <td>Parsed directly from <code>AAchange</code> (not raw <code>Codon_number</code>)</td>
+            <td><span class="tag tag--dev">Planned</span></td>
+          </tr>
+          <tr>
+            <td>Evolutionary Substitution</td>
+            <td>BLOSUM62 score, Grantham distance</td>
+            <td>Deterministic matrices (Biopython / standard lookup)</td>
+            <td><span class="tag tag--dev">Planned</span></td>
+          </tr>
+          <tr>
+            <td>Physicochemical Deltas</td>
+            <td>Molecular weight, hydrophobicity, polarity, side-chain volume, charge</td>
+            <td>Derived solely from wild-type vs. mutant residue constants</td>
+            <td><span class="tag tag--dev">Planned</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
