@@ -9,8 +9,8 @@
     <span class="status-note status-note--blue">Active · {{ "{:,}".format(results.total_corpus_variants) }} Canonical Missense Variants</span>
   </div>
   <p class="lead page-header__lead">
-    Filter audited TP53 canonical missense variants and inspect independently derived sequence,
-    BLOSUM62, Grantham distance, and physicochemical descriptors.
+    Look up any single amino-acid change (such as <span class="mono">Y220C</span> — Tyrosine at position 220 replaced by Cysteine),
+    check whether real lab experiments tested it, and explore its structural or literature context.
   </p>
 </header>
 
@@ -73,47 +73,123 @@
         </div>
       </div>
     </form>
+
+    <div class="meta-line" style="margin-top: var(--space-4);">
+      Quick lookups:
+      <a href="{{ url_for('mutations', q='Y220C', selected='Y220C') }}">Y220C</a> ·
+      <a href="{{ url_for('mutations', q='V147L', selected='V147L') }}">V147L</a> ·
+      <a href="{{ url_for('mutations', q='R248W', selected='R248W') }}">R248W</a> ·
+      <a href="{{ url_for('mutations', q='220') }}">Position 220</a> ·
+      <a href="{{ url_for('mutations', q='147') }}">Position 147</a>
+    </div>
   </div>
 </section>
 
 {% if results.query_error %}
 <section class="section">
   <div class="note-block note-block--caution">
-    <div class="note-block__title">Invalid Variant Input</div>
+    <div class="note-block__title">Invalid Variant or Position Input</div>
     <p>{{ results.query_error }}</p>
   </div>
 </section>
-{% elif results.parsed_query_features %}
+{% endif %}
+
+{% if detail_error %}
 <section class="section">
-  <h2 class="section-title">Computed Features for {{ results.parsed_query_features.AAchange }}</h2>
+  <div class="note-block note-block--caution">
+    <div class="note-block__title">Invalid Selected Variant</div>
+    <p>{{ detail_error }}</p>
+  </div>
+</section>
+{% elif selected_detail %}
+{% set df = selected_detail.features %}
+<section class="section" id="variant-detail">
   <div class="surface-box">
-    <dl class="spec-list">
-      <div class="spec-list__row">
-        <dt>Substitution / Position / Domain</dt>
-        <dd>{{ results.parsed_query_features.wt_aa }} → {{ results.parsed_query_features.mut_aa }} · pos {{ results.parsed_query_features.position }} · {{ results.parsed_query_features.domain }}</dd>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3);">
+      <h2 class="section-title" style="margin-bottom: 0;">Selected Variant Detail · {{ selected_detail.AAchange }}</h2>
+      {% if selected_detail.is_labelled %}
+        <span class="status-note status-note--blue">Lab Observation: Labelled · {{ selected_detail.observed_nci_class }}</span>
+      {% elif selected_detail.in_corpus %}
+        <span class="status-note">Lab Observation: Unlabelled in NCI Assay</span>
+      {% else %}
+        <span class="status-note">Not in Audited NCI Corpus</span>
+      {% endif %}
+    </div>
+
+    <p style="margin-bottom: var(--space-4); color: var(--text-primary); font-size: var(--text-base); line-height: 1.6;">
+      {{ selected_detail.substitution_summary }}
+    </p>
+
+    <div class="summary-pair">
+      <div class="summary-panel">
+        <span class="summary-panel__label">EXPERIMENTAL OBSERVATION (NCI LAB ASSAY)</span>
+        <p>
+          <strong>{{ selected_detail.observed_nci_class or "Unlabelled (Not Tested in Assay)" }}</strong> —
+          {{ selected_detail.assay_explanation }}
+        </p>
       </div>
-      <div class="spec-list__row">
-        <dt>BLOSUM62 / Grantham Distance</dt>
-        <dd>{{ results.parsed_query_features.blosum62 }} / {{ results.parsed_query_features.grantham_distance }}</dd>
+      <div class="summary-panel">
+        <span class="summary-panel__label">MACHINE LEARNING MODEL PREDICTION</span>
+        <p>
+          Not computed automatically in search view so experimental lab observations remain clearly separate
+          from computational estimates. Use <strong>Run Functional Analysis</strong> below to inspect the model output.
+        </p>
       </div>
-      <div class="spec-list__row">
-        <dt>Δ Molecular Weight (Da)</dt>
-        <dd>{{ results.parsed_query_features.delta_mw }} (|Δ| {{ results.parsed_query_features.abs_delta_mw }})</dd>
-      </div>
-      <div class="spec-list__row">
-        <dt>Δ Hydrophobicity (Kyte-Doolittle)</dt>
-        <dd>{{ results.parsed_query_features.delta_hydrophobicity }}</dd>
-      </div>
-      <div class="spec-list__row">
-        <dt>Δ Polarity / Δ Volume / Δ Charge</dt>
-        <dd>{{ results.parsed_query_features.delta_polarity }} / {{ results.parsed_query_features.delta_volume }} / {{ results.parsed_query_features.delta_charge }}</dd>
-      </div>
-    </dl>
-    <div style="margin-top: var(--space-4);">
-      <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation=results.parsed_query_features.AAchange) }}">
-        Run ML Functional Prediction for {{ results.parsed_query_features.AAchange }} →
+    </div>
+
+    <div class="btn-row" style="margin-top: var(--space-5);">
+      <a class="btn btn-primary" href="{{ url_for('functional_analysis', mutation=selected_detail.AAchange) }}">
+        Run Functional Analysis for {{ selected_detail.AAchange }}
+      </a>
+      <a class="btn btn-outline" href="{{ url_for('structure', position=df.position, mutation=selected_detail.AAchange) }}">
+        Inspect Residue {{ df.position }} Structure (4HJE)
+      </a>
+      <a class="btn btn-outline" href="{{ url_for('evidence', q=selected_detail.AAchange) }}">
+        Search Evidence Archive
       </a>
     </div>
+
+    <details class="advanced-details">
+      <summary class="advanced-details__summary">
+        Advanced Details: NCI Assay Metadata, BLOSUM62 &amp; Physicochemical Descriptors
+      </summary>
+      <div class="advanced-details__body">
+        <dl class="spec-list">
+          <div class="spec-list__row">
+            <dt>Corpus Classification Status</dt>
+            <dd>{{ selected_detail.corpus_status }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Observed NCI TransactivationClass</dt>
+            <dd>{{ selected_detail.observed_nci_class or "Unlabelled (excluded from supervised training)" }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Present in Ishioka Download (r21)</dt>
+            <dd>{{ "Yes" if selected_detail.in_ishioka_dataset else "No" }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Substitution / Position / Domain</dt>
+            <dd>{{ df.wt_aa }} ({{ selected_detail.wt_name }}) → {{ df.mut_aa }} ({{ selected_detail.mut_name }}) · pos {{ df.position }} · {{ df.domain }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>BLOSUM62 / Grantham Distance</dt>
+            <dd>{{ df.blosum62 }} / {{ df.grantham_distance }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Δ Molecular Weight (Da)</dt>
+            <dd>{{ "%+.2f"|format(df.delta_mw) }} (|Δ| {{ "%.2f"|format(df.abs_delta_mw) }})</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Δ Hydrophobicity (Kyte-Doolittle)</dt>
+            <dd>{{ "%+.2f"|format(df.delta_hydrophobicity) }} (|Δ| {{ "%.2f"|format(df.abs_delta_hydrophobicity) }})</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Δ Polarity / Δ Volume / Δ Charge</dt>
+            <dd>{{ "%+.2f"|format(df.delta_polarity) }} / {{ "%+.2f"|format(df.delta_volume) }} / {{ "%+.0f"|format(df.delta_charge) }}</dd>
+          </div>
+        </dl>
+      </div>
+    </details>
   </div>
 </section>
 {% endif %}
@@ -121,7 +197,13 @@
 <section class="section">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4);">
     <h2 class="section-title" style="margin-bottom: 0;">Variant Records</h2>
-    <span class="meta-line">Showing {{ results.shown_count }} of {{ "{:,}".format(results.total_matches) }} matching variants</span>
+    <span class="meta-line">
+      {% if results.total_matches > 0 %}
+        Showing {{ results.start_index }}–{{ results.end_index }} of {{ "{:,}".format(results.total_matches) }} matching variants (Page {{ results.page }} of {{ results.total_pages }})
+      {% else %}
+        0 matching variants
+      {% endif %}
+    </span>
   </div>
 
   {% if results.records %}
@@ -134,29 +216,60 @@
           <th>Domain</th>
           <th class="num">BLOSUM62</th>
           <th class="num">Grantham</th>
-          <th class="num">ΔMW</th>
-          <th class="num">ΔHydroph.</th>
-          <th>NCI Label</th>
-          <th>Predict</th>
+          <th>Corpus Status</th>
+          <th>Observed NCI Class</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for row in results.records %}
         <tr>
-          <td class="mono" style="color: var(--text-navy); font-weight: 500;">{{ row.AAchange }}</td>
-          <td class="num">{{ row.position }}</td>
+          <td class="mono" style="color: var(--text-navy); font-weight: 500;">
+            <a href="{{ url_for('mutations', q=query, domain=domain, label_filter=label_filter, page=results.page, selected=row.AAchange) }}#variant-detail">
+              {{ row.AAchange }}
+            </a>
+          </td>
+          <td class="num">
+            <a href="{{ url_for('structure', position=row.position, mutation=row.AAchange) }}">{{ row.position }}</a>
+          </td>
           <td class="mono">{{ row.domain }}</td>
           <td class="num">{{ "%.0f"|format(row.blosum62) }}</td>
           <td class="num">{{ "%.1f"|format(row.grantham_distance) }}</td>
-          <td class="num">{{ "%+.2f"|format(row.delta_mw) }}</td>
-          <td class="num">{{ "%+.1f"|format(row.delta_hydrophobicity) }}</td>
-          <td>{{ row.TransactivationClass or "Unlabelled" }}</td>
-          <td><a href="{{ url_for('functional_analysis', mutation=row.AAchange) }}">Predict</a></td>
+          <td>
+            {% if row.is_labelled %}
+              <span class="status-note status-note--blue">Labelled</span>
+            {% else %}
+              <span class="status-note">Unlabelled</span>
+            {% endif %}
+          </td>
+          <td>{{ row.TransactivationClass or "Unlabelled (no assay class)" }}</td>
+          <td style="white-space: nowrap;">
+            <a href="{{ url_for('mutations', q=query, domain=domain, label_filter=label_filter, page=results.page, selected=row.AAchange) }}#variant-detail">Detail</a> ·
+            <a href="{{ url_for('functional_analysis', mutation=row.AAchange) }}">Predict</a> ·
+            <a href="{{ url_for('structure', position=row.position, mutation=row.AAchange) }}">4HJE</a> ·
+            <a href="{{ url_for('evidence', q=row.AAchange) }}">Evidence</a>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+
+  {% if results.total_pages > 1 %}
+  <nav aria-label="Mutation search pagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-4); gap: var(--space-3);">
+    <div>
+      {% if results.has_prev %}
+        <a class="btn btn-outline" href="{{ url_for('mutations', q=query, domain=domain, label_filter=label_filter, page=results.page - 1) }}">← Previous</a>
+      {% endif %}
+    </div>
+    <span class="meta-line">Page {{ results.page }} of {{ results.total_pages }}</span>
+    <div>
+      {% if results.has_next %}
+        <a class="btn btn-outline" href="{{ url_for('mutations', q=query, domain=domain, label_filter=label_filter, page=results.page + 1) }}">Next →</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
   {% else %}
   <div class="note-block">
     <p>No canonical missense records in the audited NCI corpus matched that filter.</p>

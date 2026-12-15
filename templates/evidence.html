@@ -1,132 +1,321 @@
 {% extends "base.html" %}
 
-{% block title %}FIELDNOTES — Evidence Archive | Evidence &amp; Literature{% endblock %}
+{% block title %}FIELDNOTES — Evidence &amp; Literature Archive{% endblock %}
 
 {% block content %}
 <header class="page-header">
   <div class="page-header__top">
     <h1 class="page-title">Evidence Archive</h1>
-    <span class="status-note status-note--blue">V147L Case Study Active · Full Curation Pending</span>
+    <span class="status-note status-note--blue">Evidence &amp; Literature · Verified Archive</span>
   </div>
   <p class="lead page-header__lead">
-    Curated Evidence &amp; Literature framework organizing secondary TP53 Y220C alterations and
-    p53-Y220C reactivator findings into explicit epistemic categories.
+    Read plain-language summaries of published TP53 Y220C resistance research, clearly separating
+    what experiments observed from unverified hypotheses and open questions.
   </p>
 </header>
 
 <section class="section">
-  <h2 class="section-title">Primary Literature Basis</h2>
-  <div class="note-block">
-    <p style="color: var(--text-navy); margin-bottom: var(--space-2);">
-      de la Cruz et al. (2026), <em>“Acquired On-Target Alterations Drive Clinical Resistance to p53-Y220C Reactivators”</em>,
-      <strong>Cancer Discovery</strong>, 16:677–685.
-    </p>
-    <p>
-      Published observations are organized below to keep established experimental or clinical evidence
-      clearly separated from mechanistic hypotheses and open questions.
-    </p>
+  <div class="surface-box">
+    <h2 class="section-title">Search Evidence by Mutation or Position</h2>
+    <form method="get" action="{{ url_for('evidence') }}" class="field-stack">
+      <div class="field-pair">
+        <div class="field">
+          <label class="field__label" for="evidence-query">Mutation Notation or Canonical Position (e.g. V147L, Y220C, 220, 147)</label>
+          <input
+            id="evidence-query"
+            name="q"
+            class="input input--mono"
+            type="text"
+            value="{{ evidence.query }}"
+            placeholder="e.g. V147L, Y220C, or 220"
+          >
+        </div>
+
+        <div class="field" style="justify-content: flex-end;">
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Search Evidence</button>
+            <a class="btn btn-outline" href="{{ url_for('evidence') }}">Show All Curated Entries</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="meta-line" style="margin-top: var(--space-4);">
+      Quick lookups:
+      <a href="{{ url_for('evidence', q='Y220C') }}">Y220C</a> ·
+      <a href="{{ url_for('evidence', q='V147L') }}">V147L</a> ·
+      <a href="{{ url_for('evidence', q='220') }}">Position 220</a> ·
+      <a href="{{ url_for('evidence', q='147') }}">Position 147</a> ·
+      <a href="{{ url_for('evidence', q='R248W') }}">R248W (no curated resistance record)</a>
+    </div>
   </div>
 </section>
 
+{% if evidence.error %}
 <section class="section">
-  <h2 class="section-title">Y220C Secondary Mutation Case Study: V147L</h2>
-  <p class="prose">
-    Secondary alterations co-occurring in TP53 Y220C contexts illustrate why individual baseline
-    transactivation status cannot be conflated with reactivator drug resistance.
-  </p>
+  <div class="note-block note-block--caution">
+    <div class="note-block__title">Invalid Search Query</div>
+    <p>{{ evidence.error }}</p>
+  </div>
+</section>
+{% else %}
 
-  <div class="grid-two" style="margin-top: var(--space-5);">
-    <div class="surface-box">
-      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Individual Variant Profiles (Pipeline Data)</h3>
-      <dl class="spec-list">
-        {% if v147l %}
-        <div class="spec-list__row">
-          <dt>V147L NCI baseline label</dt>
-          <dd>{{ v147l.nci_reference.observed_nci_class }}</dd>
+{% if evidence.has_query %}
+<section class="section">
+  <div class="btn-row">
+    {% if evidence.target_mutation %}
+      <a class="btn btn-outline" href="{{ url_for('mutations', q=evidence.target_mutation, selected=evidence.target_mutation) }}">
+        Open {{ evidence.target_mutation }} in Mutation Explorer
+      </a>
+      <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation=evidence.target_mutation) }}">
+        Run ML Functional Prediction ({{ evidence.target_mutation }})
+      </a>
+    {% elif evidence.target_position %}
+      <a class="btn btn-outline" href="{{ url_for('mutations', q=evidence.target_position) }}">
+        View Position {{ evidence.target_position }} in Mutation Explorer
+      </a>
+    {% endif %}
+    {% if evidence.target_position %}
+      <a class="btn btn-outline" href="{{ url_for('structure', position=evidence.target_position, mutation=evidence.target_mutation) }}">
+        Inspect Residue {{ evidence.target_position }} in Structure Explorer (4HJE)
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">
+    {% if evidence.has_query %}
+      Curated Literature &amp; Drug-Resistance Evidence · {{ evidence.query }}
+    {% else %}
+      Curated Literature &amp; Drug-Resistance Summaries
+    {% endif %}
+  </h2>
+
+  {% if evidence.has_curated_evidence %}
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5);">
+      {% for rec in evidence.curated_matches %}
+      <div class="surface-box">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3);">
+          <h3 class="section-title" style="margin-bottom: 0;">{{ rec.mutation }} (Canonical Position {{ rec.position }})</h3>
+          <span class="status-note status-note--blue">Curated Project Record</span>
         </div>
-        <div class="spec-list__row">
-          <dt>V147L BLOSUM62 / Grantham</dt>
-          <dd>{{ v147l.features.blosum62 }} / {{ v147l.features.grantham_distance }}</dd>
+
+        <div class="summary-pair">
+          <div class="summary-panel">
+            <span class="summary-panel__label">ESTABLISHED OBSERVATIONS</span>
+            <p>{{ rec.plain_established }}</p>
+          </div>
+          <div class="summary-panel">
+            <span class="summary-panel__label">HYPOTHESES &amp; UNKNOWNS</span>
+            <p>{{ rec.plain_uncertain }}</p>
+          </div>
         </div>
-        <div class="spec-list__row">
-          <dt>V147L ML prediction (RF)</dt>
-          <dd>{{ v147l.predicted_class }} (score {{ "%.2f"|format(v147l.predicted_score) }})</dd>
-        </div>
-        {% endif %}
-        {% if y220c %}
-        <div class="spec-list__row">
-          <dt>Y220C NCI baseline label</dt>
-          <dd>{{ y220c.nci_reference.observed_nci_class }}</dd>
-        </div>
-        <div class="spec-list__row">
-          <dt>Y220C BLOSUM62 / Grantham</dt>
-          <dd>{{ y220c.features.blosum62 }} / {{ y220c.features.grantham_distance }}</dd>
-        </div>
-        {% endif %}
-      </dl>
-      <div style="margin-top: var(--space-4);">
-        <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation='V147L') }}">Inspect V147L in Functional Analysis →</a>
+
+        <details class="advanced-details">
+          <summary class="advanced-details__summary">
+            Advanced Details: Epistemic Classification, Terminology &amp; Citations ({{ rec.entries|length }} Statements)
+          </summary>
+          <div class="advanced-details__body">
+            <p style="margin-top: 0; margin-bottom: var(--space-4); color: var(--text-secondary);">
+              {{ rec.summary }}
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Epistemic Category</th>
+                    <th>Evidence Statement</th>
+                    <th>Original Source &amp; DOI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in rec.entries %}
+                  <tr>
+                    <td>
+                      {% if item.category == 'Experimentally observed' %}
+                        <span class="status-note status-note--blue">{{ item.category }}</span>
+                      {% else %}
+                        <span class="status-note">{{ item.category }}</span>
+                      {% endif %}
+                    </td>
+                    <td style="color: var(--text-primary);">{{ item.statement }}</td>
+                    <td>
+                      <strong>{{ item.source.title }}</strong><br>
+                      <span class="meta-line">{{ item.source.authors }} · {{ item.source.publication }}</span>
+                      {% if item.source.doi %}
+                        <br><span class="mono" style="font-size: var(--text-xs);">DOI: {{ item.source.doi }}</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="note-block note-block--caution">
+      <div class="note-block__title">No curated evidence available</div>
+      <p>
+        No curated evidence available for <strong class="mono">{{ evidence.query }}</strong> in this archive.
+        FIELDNOTES never invents citations or extrapolates drug-resistance claims beyond explicitly curated records (Y220C and V147L).
+      </p>
+    </div>
+  {% endif %}
+</section>
+
+{% if evidence.general_assay_detail %}
+{% set gd = evidence.general_assay_detail %}
+<section class="section">
+  <h2 class="section-title">General NCI TP53 Assay Context (Separate From Resistance &amp; Clinical Pathogenicity)</h2>
+  <div class="surface-box surface-box--subtle">
+    <p style="margin-top: 0; margin-bottom: var(--space-3); color: var(--text-primary);">
+      <strong>Plain-language lab summary:</strong> {{ gd.observed_nci_class or "No lab transactivation class recorded" }} —
+      {{ gd.assay_explanation }}
+    </p>
+    <p style="margin-bottom: 0; color: var(--text-secondary);">
+      <strong>Boundary note:</strong> General yeast transactivation tests whether single-mutant p53 activates reporter genes in yeast,
+      not clinical pathogenicity or drug resistance. Tumour occurrence alone does not prove a mutation causes disease or resistance.
+    </p>
+
+    <details class="advanced-details">
+      <summary class="advanced-details__summary">
+        Advanced Details: NCI r21 Corpus Identifiers &amp; Classification Fields
+      </summary>
+      <div class="advanced-details__body">
+        <dl class="spec-list">
+          <div class="spec-list__row">
+            <dt>Queried Variant</dt>
+            <dd>{{ gd.AAchange }} (pos {{ gd.features.position }} · {{ gd.features.domain }})</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>NCI TP53 r21 Corpus Status</dt>
+            <dd>{{ gd.corpus_status }}</dd>
+          </div>
+          <div class="spec-list__row">
+            <dt>Observed Yeast TransactivationClass</dt>
+            <dd>{{ gd.observed_nci_class or "Unlabelled (not assigned an assay class)" }}</dd>
+          </div>
+        </dl>
+      </div>
+    </details>
+  </div>
+</section>
+{% elif evidence.general_position_variants %}
+<section class="section">
+  <h2 class="section-title">General NCI TP53 Variants at Position {{ evidence.target_position }} (Assay Context Only)</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Variant</th>
+          <th>Observed Lab Assay Class</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in evidence.general_position_variants %}
+        <tr>
+          <td class="mono" style="color: var(--text-navy); font-weight: 500;">{{ v.AAchange }}</td>
+          <td>{{ v.TransactivationClass or "Unlabelled" }}</td>
+          <td>
+            <a href="{{ url_for('evidence', q=v.AAchange) }}">Check Evidence</a> ·
+            <a href="{{ url_for('mutations', q=v.AAchange, selected=v.AAchange) }}">Variant Detail</a> ·
+            <a href="{{ url_for('functional_analysis', mutation=v.AAchange) }}">Predict</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="section">
+  <div class="note-block note-block--caution">
+    <div class="note-block__title">Key Distinctions Always Preserved</div>
+    <ul class="clean-list">
+      <li>General TP53 lab assay activity is kept strictly separate from clinical pathogenicity and drug resistance.</li>
+      <li>A mutation appearing in a tumour sample does not prove it is pathogenic on its own.</li>
+      <li>Secondary mutations co-occurring with Y220C (such as V147L) are never assumed to be in <em>cis</em> unless direct phasing establishes it.</li>
+    </ul>
+  </div>
+
+  <details class="advanced-details">
+    <summary class="advanced-details__summary">
+      Advanced Details: Epistemic Taxonomy, Case Study Comparison &amp; Original Sources / DOIs
+    </summary>
+    <div class="advanced-details__body">
+      {% if not evidence.has_query and v147l and y220c %}
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Case Study Comparison · Y220C and V147L</h3>
+      <div class="table-wrap" style="margin-bottom: var(--space-5);">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Variant</th>
+              <th>Audited NCI TransactivationClass</th>
+              <th>ML Model Output (Config C RF)</th>
+              <th>Research Context</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color: var(--text-navy); font-weight: 500;">{{ y220c.input_aa_change }}</td>
+              <td>{{ y220c.nci_reference.observed_nci_class or "Unlabelled" }}</td>
+              <td>{{ y220c.predicted_class }} (score {{ "%.4f"|format(y220c.predicted_score) }})</td>
+              <td>Primary p53-Y220C reactivator target alteration.</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color: var(--text-navy); font-weight: 500;">{{ v147l.input_aa_change }}</td>
+              <td>{{ v147l.nci_reference.observed_nci_class or "Unlabelled" }}</td>
+              <td>{{ v147l.predicted_class }} (score {{ "%.4f"|format(v147l.predicted_score) }})</td>
+              <td>Single-mutant NCI transactivation is Partially functional; documented Y220C/V147L secondary context must not be inferred as in cis without direct phasing.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Evidence Classification Taxonomy</h3>
+      <div class="evidence-grid" style="margin-bottom: var(--space-5);">
+        {% for cat in evidence.categories %}
+        <article class="evidence-block {% if cat.tone == 'blue' %}evidence-block--blue{% elif cat.tone == 'caution' %}evidence-block--caution{% endif %}">
+          <h4 class="evidence-block__title">{{ cat.code }} — {{ cat.id }}</h4>
+          <p>{{ cat.description }}</p>
+        </article>
+        {% endfor %}
+      </div>
+
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Original Sources &amp; DOI Registry</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Authors</th>
+              <th>Source Title</th>
+              <th>Publication Details</th>
+              <th>DOI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for src in evidence.sources %}
+            <tr>
+              <td>{{ src.authors }}</td>
+              <td style="color: var(--text-navy); font-weight: 500;">{{ src.title }}</td>
+              <td>{{ src.publication }}</td>
+              <td class="mono">{{ src.doi or "Not listed" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
     </div>
-
-    <div class="note-block note-block--caution">
-      <div class="note-block__title">Interpretive Distinctions for Y220C / V147L</div>
-      <p>
-        <strong>1. Individual status ≠ drug response:</strong> Individually, <code>V147L</code> is
-        a conservative hydrophobic substitution (Val → Leu, Grantham {{ v147l.features.grantham_distance if v147l else "31.78" }})
-        labelled <code>Partially functional</code> in NCI yeast assays. That baseline readout does
-        not measure how <code>V147L</code> affects p53-Y220C reactivator binding or drug response
-        when combined with <code>Y220C</code>.
-      </p>
-      <p>
-        <strong>2. Observation vs. hypothesis:</strong> Reported secondary alterations such as
-        <code>V147L</code> in Y220C reactivator studies (de la Cruz et al., 2026) motivate structural
-        and functional hypotheses, but specific drug-binding impairment remains a hypothesis unless
-        directly shown experimentally.
-      </p>
-      <p>
-        <strong>3. No inferred cis configuration:</strong> Observing two TP53 variants in a sample
-        does not establish that they reside on the same allele (<em>in cis</em>) without direct
-        phasing or molecule-level sequencing evidence. FIELDNOTES does not predict clinical drug resistance.
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <h2 class="section-title">Evidence Categories</h2>
-
-  <div class="evidence-grid">
-    <article class="evidence-block evidence-block--blue">
-      <h3 class="evidence-block__title">01 — Established clinical / experimental finding</h3>
-      <p>
-        Findings directly demonstrated in reported patient progression samples or validated
-        experimental assays in peer-reviewed primary literature.
-      </p>
-    </article>
-
-    <article class="evidence-block">
-      <h3 class="evidence-block__title">02 — Preclinical / laboratory observation</h3>
-      <p>
-        Alterations associated with reduced sensitivity in cellular or laboratory selection models
-        that are not yet established as clinical resistance drivers.
-      </p>
-    </article>
-
-    <article class="evidence-block evidence-block--caution">
-      <h3 class="evidence-block__title">03 — Mechanistic hypothesis</h3>
-      <p>
-        Proposed structural or binding-pocket alterations awaiting direct experimental validation.
-      </p>
-    </article>
-
-    <article class="evidence-block evidence-block--caution">
-      <h3 class="evidence-block__title">04 — Unknown / open question</h3>
-      <p>
-        Unresolved clinical prevalence, variant-specific drug-binding effects, or epistatic
-        interactions explicitly flagged as open questions.
-      </p>
-    </article>
-  </div>
+  </details>
 </section>
 {% endblock %}

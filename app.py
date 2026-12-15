@@ -2,12 +2,15 @@
 
 from flask import Flask, jsonify, render_template, request
 
+from src.evidence import search_evidence
 from src.predictor import (
     artifacts_ready,
+    get_mutation_detail,
     load_model_metadata,
     predict_variant,
     search_mutations,
 )
+from src.structure_explorer import lookup_residue_structure
 
 app = Flask(__name__)
 
@@ -43,17 +46,42 @@ def index():
 
 @app.route("/mutations")
 def mutations():
-    """Render the Mutation Explorer with live filtering over the audited missense corpus."""
+    """Render the Mutation Explorer with live filtering, pagination, and variant detail view."""
     query = request.args.get("q", "").strip()
     domain = request.args.get("domain", "").strip()
     label_filter = request.args.get("label_filter", "all").strip()
-    results = search_mutations(query=query, domain=domain, label_filter=label_filter)
+    selected = request.args.get("selected", "").strip()
+    page = request.args.get("page", 1, type=int) or 1
+
+    results = search_mutations(
+        query=query,
+        domain=domain,
+        label_filter=label_filter,
+        limit=25,
+        page=page,
+    )
+
+    selected_detail = None
+    detail_error = None
+    detail_target = selected
+    if not detail_target and results.get("parsed_query_features"):
+        detail_target = str(results["parsed_query_features"]["AAchange"])
+
+    if detail_target:
+        try:
+            selected_detail = get_mutation_detail(detail_target)
+        except ValueError as exc:
+            detail_error = str(exc)
+
     return render_template(
         "mutations.html",
         active_page="mutations",
         query=query,
         domain=domain,
         label_filter=label_filter,
+        selected=selected_detail["AAchange"] if selected_detail else selected,
+        selected_detail=selected_detail,
+        detail_error=detail_error,
         results=results,
     )
 
@@ -106,13 +134,28 @@ def api_predict():
 
 @app.route("/structure")
 def structure():
-    """Render the Structure Viewer page (PDB 9BR4 integration pending)."""
-    return render_template("structure.html", active_page="structure")
+    """Render Interactive Structure Explorer backed by audited 4HJE residue features and 9BR4 context."""
+    position_param = request.args.get("position")
+    mutation_param = request.args.get("mutation")
+    query_param = request.args.get("q")
+    struct_result = lookup_residue_structure(
+        position_raw=position_param,
+        mutation_raw=mutation_param,
+        query_raw=query_param,
+    )
+    return render_template(
+        "structure.html",
+        active_page="structure",
+        struct=struct_result,
+    )
 
 
 @app.route("/evidence")
 def evidence():
-    """Render Evidence Archive with the V147L / Y220C secondary alteration case study."""
+    """Render searchable Evidence Archive separating assay status, literature, hypotheses, and unknowns."""
+    query_param = request.args.get("q", "").strip()
+    evidence_result = search_evidence(query_param)
+
     v147l_info = None
     y220c_info = None
     try:
@@ -125,6 +168,7 @@ def evidence():
         active_page="evidence",
         v147l=v147l_info,
         y220c=y220c_info,
+        evidence=evidence_result,
     )
 
 

@@ -57,87 +57,115 @@
 
     {% if prediction %}
     <div style="margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--border-light);">
-      <div class="grid-two">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3);">
         <div>
-          <span class="meta-line">MODEL OUTPUT ({{ prediction.model_name }})</span>
-          <h3 class="sub-title" style="font-size: var(--text-2xl); margin-top: var(--space-2); margin-bottom: var(--space-3);">
+          <span class="meta-line">MODEL ESTIMATE ({{ prediction.model_name }})</span>
+          <h3 class="sub-title" style="font-size: var(--text-2xl); margin-top: var(--space-1); margin-bottom: 0;">
             {{ prediction.input_aa_change }} → {{ prediction.predicted_class }}
           </h3>
+        </div>
+        {% if prediction.nci_reference.observed_nci_class %}
+          <span class="status-note status-note--blue">Lab Observation: {{ prediction.nci_reference.observed_nci_class }}</span>
+        {% else %}
+          <span class="status-note">Lab Observation: Unlabelled</span>
+        {% endif %}
+      </div>
 
-          <dl class="spec-list" style="margin-bottom: var(--space-5);">
-            <div class="spec-list__row">
-              <dt>Parsed substitution</dt>
-              <dd>{{ prediction.parsed.wt_aa }} → {{ prediction.parsed.mut_aa }} at residue {{ prediction.parsed.position }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>TP53 protein domain</dt>
-              <dd>{{ prediction.parsed.domain }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Observed NCI corpus label</dt>
-              <dd>{{ prediction.nci_reference.observed_nci_class or "Not labelled in NCI corpus" }}</dd>
-            </div>
-          </dl>
-
-          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Model Output Scores</h4>
-          <div class="dist-bars" style="margin-top: 0; margin-bottom: var(--space-3);">
-            {% for p in prediction.class_scores %}
-            <div class="dist-bar-row">
-              <span class="dist-bar-row__label">{{ p.class }}</span>
-              <div class="dist-bar-track">
-                <div
-                  class="dist-bar-fill {% if p.class == 'Partially functional' %}dist-bar-fill--partial{% elif p.class == 'Non-functional' %}dist-bar-fill--nonfunc{% elif p.class == 'Supertrans' %}dist-bar-fill--super{% endif %}"
-                  style="width: {{ p.percent }}%;"
-                ></div>
-              </div>
-              <span class="dist-bar-row__stat">{{ "%.3f"|format(p.score) }}</span>
-            </div>
-            {% endfor %}
-          </div>
-          <p class="meta-line" style="line-height: 1.5;">
-            {{ prediction.score_note }}
+      <div class="summary-pair">
+        <div class="summary-panel">
+          <span class="summary-panel__label">WHAT THE ML MODEL SAYS</span>
+          <p>
+            Based on sequence and amino-acid chemistry features alone, the Random Forest places
+            <strong class="mono">{{ prediction.input_aa_change }}</strong> ({{ prediction.parsed.wt_aa }} → {{ prediction.parsed.mut_aa }}
+            at residue {{ prediction.parsed.position }} in {{ prediction.parsed.domain }}) in class
+            <strong>{{ prediction.predicted_class }}</strong>.
           </p>
         </div>
-
-        <div>
-          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Engineered Feature Summary</h4>
-          <dl class="spec-list" style="margin-bottom: var(--space-5);">
-            <div class="spec-list__row">
-              <dt>BLOSUM62 score</dt>
-              <dd>{{ prediction.features.blosum62 }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Grantham distance</dt>
-              <dd>{{ prediction.features.grantham_distance }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Δ Molecular weight (Da)</dt>
-              <dd>{{ "%+.2f"|format(prediction.features.delta_mw) }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Δ Hydrophobicity (KD)</dt>
-              <dd>{{ "%+.2f"|format(prediction.features.delta_hydrophobicity) }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Δ Polarity</dt>
-              <dd>{{ "%+.2f"|format(prediction.features.delta_polarity) }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Δ Side-chain volume</dt>
-              <dd>{{ "%+.1f"|format(prediction.features.delta_volume) }}</dd>
-            </div>
-            <div class="spec-list__row">
-              <dt>Δ Net charge</dt>
-              <dd>{{ "%+.1f"|format(prediction.features.delta_charge) }}</dd>
-            </div>
-          </dl>
-
-          <aside class="note-block note-block--caution">
-            <div class="note-block__title">Research Model Scope</div>
-            <p>{{ prediction.disclaimer }}</p>
-          </aside>
+        <div class="summary-panel">
+          <span class="summary-panel__label">EXPERIMENTAL LAB RECORD &amp; SCOPE</span>
+          <p>
+            NCI yeast transactivation dataset status:
+            <strong>{{ prediction.nci_reference.observed_nci_class or "Not labelled in NCI corpus" }}</strong>.
+            {{ prediction.disclaimer }}
+          </p>
         </div>
       </div>
+
+      <div class="btn-row" style="margin-top: var(--space-5);">
+        <a class="btn btn-outline" href="{{ url_for('mutations', q=prediction.input_aa_change, selected=prediction.input_aa_change) }}">
+          Mutation Detail
+        </a>
+        <a class="btn btn-outline" href="{{ url_for('structure', position=prediction.parsed.position, mutation=prediction.input_aa_change) }}">
+          Residue {{ prediction.parsed.position }} Structure (4HJE)
+        </a>
+        <a class="btn btn-outline" href="{{ url_for('evidence', q=prediction.input_aa_change) }}">
+          Evidence Archive
+        </a>
+      </div>
+
+      <details class="advanced-details">
+        <summary class="advanced-details__summary">
+          Advanced Details: Uncalibrated Model Output Scores &amp; Engineered Features
+        </summary>
+        <div class="advanced-details__body">
+          <div class="grid-two">
+            <div>
+              <h4 class="sub-title" style="margin-bottom: var(--space-3);">Model Output Scores</h4>
+              <div class="dist-bars" style="margin-top: 0; margin-bottom: var(--space-3);">
+                {% for p in prediction.class_scores %}
+                <div class="dist-bar-row">
+                  <span class="dist-bar-row__label">{{ p.class }}</span>
+                  <div class="dist-bar-track">
+                    <div
+                      class="dist-bar-fill {% if p.class == 'Partially functional' %}dist-bar-fill--partial{% elif p.class == 'Non-functional' %}dist-bar-fill--nonfunc{% elif p.class == 'Supertrans' %}dist-bar-fill--super{% endif %}"
+                      style="width: {{ p.percent }}%;"
+                    ></div>
+                  </div>
+                  <span class="dist-bar-row__stat">{{ "%.3f"|format(p.score) }}</span>
+                </div>
+                {% endfor %}
+              </div>
+              <p class="meta-line" style="line-height: 1.5;">
+                {{ prediction.score_note }}
+              </p>
+            </div>
+
+            <div>
+              <h4 class="sub-title" style="margin-bottom: var(--space-3);">Engineered Feature Summary</h4>
+              <dl class="spec-list">
+                <div class="spec-list__row">
+                  <dt>BLOSUM62 score</dt>
+                  <dd>{{ prediction.features.blosum62 }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Grantham distance</dt>
+                  <dd>{{ prediction.features.grantham_distance }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Δ Molecular weight (Da)</dt>
+                  <dd>{{ "%+.2f"|format(prediction.features.delta_mw) }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Δ Hydrophobicity (KD)</dt>
+                  <dd>{{ "%+.2f"|format(prediction.features.delta_hydrophobicity) }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Δ Polarity</dt>
+                  <dd>{{ "%+.2f"|format(prediction.features.delta_polarity) }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Δ Side-chain volume</dt>
+                  <dd>{{ "%+.1f"|format(prediction.features.delta_volume) }}</dd>
+                </div>
+                <div class="spec-list__row">
+                  <dt>Δ Net charge</dt>
+                  <dd>{{ "%+.1f"|format(prediction.features.delta_charge) }}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
     {% endif %}
   </div>
@@ -145,54 +173,16 @@
 
 {% if metadata %}
 <section class="section">
-  <h2 class="section-title">Residue-Grouped Cross-Validation Results (5-Fold Shuffled StratifiedGroupKFold)</h2>
+  <h2 class="section-title">How Accurate Is the Research Model on Unseen Residue Positions?</h2>
   <p class="prose">
-    Evaluated on <strong>{{ "{:,}".format(metadata.dataset.n_variants) }}</strong> unique labelled missense
-    variants across <strong>{{ metadata.dataset.n_residue_positions }}</strong> residue positions using
-    <code>StratifiedGroupKFold(n_splits={{ metadata.validation.n_splits }}, shuffle={{ metadata.validation.shuffle }}, random_state={{ metadata.validation.random_state }})</code>
-    grouped by <code>position</code>. Zero residue positions appear in both training and validation sets in any fold.
+    Tested across <strong>{{ "{:,}".format(metadata.dataset.n_variants) }}</strong> lab-labelled variants at
+    <strong>{{ metadata.dataset.n_residue_positions }}</strong> residue positions with strict position separation
+    (no residue position appears in both training and test sets), the Random Forest reaches
+    <strong>macro-F1 {{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</strong> — outperforming
+    a majority-class baseline, yet remaining modest overall because rare and intermediate classes remain difficult to separate.
   </p>
 
-  <div class="table-wrap" style="margin-top: var(--space-4); margin-bottom: var(--space-5);">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Model</th>
-          <th class="num">OOF Macro-F1</th>
-          <th class="num">Balanced Accuracy</th>
-          <th class="num">Overall Accuracy</th>
-          <th class="num">Fold Macro-F1 (Mean ± SD)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Random Forest</strong> (300 trees, balanced_subsample)</td>
-          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_balanced_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_std) }}</td>
-        </tr>
-        <tr>
-          <td>Logistic Regression (balanced)</td>
-          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_macro_f1) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_balanced_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_std) }}</td>
-        </tr>
-        {% if metadata.dummy_baseline_cv %}
-        <tr>
-          <td>DummyClassifier (most-frequent baseline)</td>
-          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_macro_f1) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_balanced_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_accuracy) }}</td>
-          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_std) }}</td>
-        </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
-
-  <div class="note-block note-block--caution" style="margin-bottom: var(--space-6);">
+  <div class="note-block note-block--caution" style="margin-top: var(--space-4);">
     <div class="note-block__title">Evaluation Limitations</div>
     <p>
       Outperforming a majority-class <code>DummyClassifier</code> shows measurable sequence-feature
@@ -204,63 +194,113 @@
     </p>
   </div>
 
-  <div class="grid-two">
-    <div>
-      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Random Forest Per-Class Performance</h3>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th class="num">Precision</th>
-              <th class="num">Recall</th>
-              <th class="num">F1</th>
-              <th class="num">Support</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in metadata.random_forest_cv.per_class %}
-            <tr>
-              <td>{{ row.class }}</td>
-              <td class="num">{{ "%.4f"|format(row.precision) }}</td>
-              <td class="num">{{ "%.4f"|format(row.recall) }}</td>
-              <td class="num">{{ "%.4f"|format(row.f1_score) }}</td>
-              <td class="num">{{ row.support }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <details class="advanced-details">
+    <summary class="advanced-details__summary">
+      Advanced Details: 5-Fold Shuffled StratifiedGroupKFold Metrics, Per-Class Scores &amp; Confusion Matrix
+    </summary>
+    <div class="advanced-details__body">
+      <p class="prose" style="margin-top: 0;">
+        Protocol: <code>StratifiedGroupKFold(n_splits={{ metadata.validation.n_splits }}, shuffle={{ metadata.validation.shuffle }}, random_state={{ metadata.validation.random_state }})</code>
+        grouped by <code>position</code>.
+      </p>
 
-    <div>
-      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Out-of-Fold Confusion Matrix (Rows = Actual)</h3>
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-top: var(--space-4); margin-bottom: var(--space-5);">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Actual \ Pred</th>
-              <th class="num">Func</th>
-              <th class="num">Part</th>
-              <th class="num">Non-f</th>
-              <th class="num">Super</th>
+              <th>Model</th>
+              <th class="num">OOF Macro-F1</th>
+              <th class="num">Balanced Accuracy</th>
+              <th class="num">Overall Accuracy</th>
+              <th class="num">Fold Macro-F1 (Mean ± SD)</th>
             </tr>
           </thead>
           <tbody>
-            {% set short_names = ['Func', 'Part', 'Non-f', 'Super'] %}
-            {% for row_idx in range(4) %}
             <tr>
-              <td>{{ metadata.dataset.class_order[row_idx] }}</td>
-              {% for col_val in metadata.random_forest_cv.confusion_matrix[row_idx] %}
-              <td class="num">{{ col_val }}</td>
-              {% endfor %}
+              <td><strong>Random Forest</strong> (300 trees, balanced_subsample)</td>
+              <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_balanced_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_std) }}</td>
             </tr>
-            {% endfor %}
+            <tr>
+              <td>Logistic Regression (balanced)</td>
+              <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_macro_f1) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_balanced_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_std) }}</td>
+            </tr>
+            {% if metadata.dummy_baseline_cv %}
+            <tr>
+              <td>DummyClassifier (most-frequent baseline)</td>
+              <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_macro_f1) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_balanced_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_accuracy) }}</td>
+              <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_std) }}</td>
+            </tr>
+            {% endif %}
           </tbody>
         </table>
       </div>
+
+      <div class="grid-two">
+        <div>
+          <h3 class="sub-title" style="margin-bottom: var(--space-3);">Random Forest Per-Class Performance</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                  <th class="num">Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in metadata.random_forest_cv.per_class %}
+                <tr>
+                  <td>{{ row.class }}</td>
+                  <td class="num">{{ "%.4f"|format(row.precision) }}</td>
+                  <td class="num">{{ "%.4f"|format(row.recall) }}</td>
+                  <td class="num">{{ "%.4f"|format(row.f1_score) }}</td>
+                  <td class="num">{{ row.support }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sub-title" style="margin-bottom: var(--space-3);">Out-of-Fold Confusion Matrix (Rows = Actual)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Actual \ Pred</th>
+                  <th class="num">Func</th>
+                  <th class="num">Part</th>
+                  <th class="num">Non-f</th>
+                  <th class="num">Super</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row_idx in range(4) %}
+                <tr>
+                  <td>{{ metadata.dataset.class_order[row_idx] }}</td>
+                  {% for col_val in metadata.random_forest_cv.confusion_matrix[row_idx] %}
+                  <td class="num">{{ col_val }}</td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
 </section>
 {% endif %}
 

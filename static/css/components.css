@@ -7,6 +7,7 @@
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
   padding: var(--space-6);
+  min-width: 0;
 }
 
 .surface-box--subtle {
@@ -213,5 +214,100 @@
 @media (max-width: 640px) {
   .field-pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Beginner Summary + Expandable Advanced Details */
+.summary-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.summary-panel {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-5);
+  min-width: 0;
+}
+
+.summary-panel__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.summary-panel p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.advanced-details {
+  margin-top: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  min-width: 0;
+}
+
+.advanced-details__summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-navy);
+  background-color: var(--bg-subtle);
+  cursor: pointer;
+  list-style: none;
+}
+
+.advanced-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-details__summary::after {
+  content: "+ Show technical details";
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--accent-blue);
+  flex-shrink: 0;
+}
+
+.advanced-details[open] > .advanced-details__summary {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.advanced-details[open] > .advanced-details__summary::after {
+  content: "− Hide technical details";
+}
+
+.advanced-details__summary:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
+.advanced-details__body {
+  padding: var(--space-5);
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .summary-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .advanced-details__summary {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
