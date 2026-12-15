@@ -1,10 +1,19 @@
 """Automated tests for 4HJE structural feature extraction, mapping, and evaluation integrity."""
 
+from pathlib import Path
+import json
 import joblib
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedGroupKFold
+
+from src.evaluate_structural_features import (
+    DBD_EXPERIMENTS,
+    FULL_EXPERIMENTS,
+    STRUCT_SUMMARY_JSON,
+    build_structural_preprocessor,
+)
 
 from src.features import FEATURE_COLUMNS
 from src.predictor import MODEL_PATH
@@ -115,3 +124,64 @@ def test_training_and_inference_feature_columns_consistent():
     assert list(pipeline.feature_names_in_) == FEATURE_COLUMNS
     # Structural columns are strictly isolated from the unchanged Config C production model
     assert set(ALL_STRUCTURAL_COLUMNS).isdisjoint(set(pipeline.feature_names_in_))
+
+
+def test_f3_preprocessor_uses_no_redundant_imputer_indicators():
+    merged_df = pd.read_csv(OUT_MERGED_CSV)
+    f3_cols = FULL_EXPERIMENTS["F3_config_c_plus_all_struct_imputed"]["features"]
+    assert "has_dbd_structure" in f3_cols
+    assert len(f3_cols) == 32
+
+    pre = build_structural_preprocessor(f3_cols)
+    num_pipe = {name: tr for name, tr, _ in pre.transformers}["num"]
+    imputer = num_pipe.named_steps["imputer"]
+    assert imputer.add_indicator is False
+
+    Xt = pre.fit_transform(merged_df[f3_cols])
+    # 3 categorical (OneHotEncoder) + 29 numeric (23 Config C numeric + has_dbd_structure + 5 structural)
+    ohe_cols = len(pre.named_transformers_["cat"].get_feature_names_out())
+    assert Xt.shape == (len(merged_df), ohe_cols + 29)
+
+
+def test_dbd_ablation_configs_never_mix_rsa_or_include_indicator():
+    expected_keys = {
+        "A_config_c_baseline",
+        "B1_plus_rsa_isolated",
+        "B2_plus_protein_contacts",
+        "B3_plus_dna_contacts",
+        "B4_plus_dist_to_dna",
+        "B5_plus_dist_to_zn",
+        "C_plus_all_5_primary",
+        "D1_loo_drop_rsa_isolated",
+        "D2_loo_drop_protein_contacts",
+        "D3_loo_drop_dna_contacts",
+        "D4_loo_drop_dist_to_dna",
+        "D5_loo_drop_dist_to_zn",
+        "E1_plus_rsa_dna_bound",
+        "E2_plus_all_5_with_dna_rsa",
+    }
+    assert set(DBD_EXPERIMENTS.keys()) == expected_keys
+    for exp in DBD_EXPERIMENTS.values():
+        feats = set(exp["features"])
+        assert "has_dbd_structure" not in feats
+        assert not (
+            "rsa_isolated_chain_a" in feats and "rsa_dna_bound_chain_a" in feats
+        )
+
+
+def test_structural_evaluation_summary_json_and_f2_f3_alignment():
+    summary = json.loads(Path(STRUCT_SUMMARY_JSON).read_text(encoding="utf-8"))
+    assert summary["imputation_policy"]["add_indicator"] is False
+    assert summary["imputation_policy"]["sole_coverage_indicator"] == "has_dbd_structure"
+
+    for exp in summary["dbd_subset"].values():
+        for m in ["RandomForest", "LogisticRegression"]:
+            assert [r["seed"] for r in exp["models"][m]["per_seed"]] == [42, 123, 2026]
+            assert all(r["n_oof"] == 1180 for r in exp["models"][m]["per_seed"])
+            assert len(exp["models"][m]["paired_deltas_vs_baseline"]["per_seed"]) == 3
+
+    for exp in summary["full_dataset"].values():
+        for m in ["RandomForest", "LogisticRegression"]:
+            assert [r["seed"] for r in exp["models"][m]["per_seed"]] == [42, 123, 2026]
+            assert all(r["n_oof"] == 2308 for r in exp["models"][m]["per_seed"])
+            assert len(exp["models"][m]["paired_deltas_vs_baseline"]["per_seed"]) == 3
