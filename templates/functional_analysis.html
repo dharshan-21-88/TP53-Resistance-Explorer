@@ -3,142 +3,267 @@
 {% block title %}FIELDNOTES — Functional Analysis{% endblock %}
 
 {% block content %}
-<header class="module-header">
-  <div>
-    <span class="section-label">MODULE 03 · GENERAL TP53 CLASSIFICATION EXPERIMENT</span>
+<header class="page-header">
+  <div class="page-header__top">
     <h1 class="page-title">Functional Analysis</h1>
+    {% if metadata %}
+    <span class="status-note status-note--blue">Active · Random Forest Trained (5-Fold Residue-Grouped CV)</span>
+    {% else %}
+    <span class="status-note">Development State · Models Not Trained</span>
+    {% endif %}
   </div>
-  <span class="badge badge--amber">Development State · Models Not Trained</span>
+  <p class="lead page-header__lead">
+    Predict general TP53 <code>TransactivationClass</code> from independently derived sequence and
+    physicochemical features, and inspect out-of-fold validation on unseen residue positions.
+  </p>
 </header>
 
-<section class="band grid-split">
-  <div>
-    <span class="section-label">1 · OBSERVED DATASET DISTRIBUTION (PHASE 1 AUDIT)</span>
-    <h2 class="section-title">Audited TransactivationClass Corpus</h2>
-    <p class="prose" style="margin-top: var(--space-2);">
-      Deduplicating synonymous nucleotide entries in <code>MutationView_r21.csv</code> yields
-      <strong>2,308 unique labelled missense variants</strong> across
-      <strong>391 residue positions</strong> (positions 2–393, excluding unlabelled codon 72).
-      All four classes are preserved separately.
-    </p>
+<section class="section">
+  <h2 class="section-title">Single-Variant Functional Prediction</h2>
 
-    <div class="dist-bars" role="region" aria-label="Observed TransactivationClass distribution">
-      <div class="dist-bar-row">
-        <span class="dist-bar-row__label">Functional</span>
-        <div class="dist-bar-track"><div class="dist-bar-fill" style="width: 49.74%;"></div></div>
-        <span class="dist-bar-row__stat">1,148 · 49.74%</span>
+  <div class="surface-box">
+    <form method="post" action="{{ url_for('functional_analysis') }}" class="field-stack">
+      <div class="field-pair">
+        <div class="field">
+          <label class="field__label" for="mutation-input">TP53 Canonical Missense Mutation</label>
+          <input
+            id="mutation-input"
+            name="mutation"
+            class="input input--mono"
+            type="text"
+            value="{{ mutation_input }}"
+            placeholder="e.g. Y220C, V147L, R248W"
+            required
+          >
+        </div>
+
+        <div class="field" style="justify-content: flex-end;">
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Predict Functional Class</button>
+            <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation='Y220C') }}">Y220C</a>
+            <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation='V147L') }}">V147L</a>
+            <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation='R248W') }}">R248W</a>
+          </div>
+        </div>
       </div>
-      <div class="dist-bar-row">
-        <span class="dist-bar-row__label">Partially functional</span>
-        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--partial" style="width: 25.22%;"></div></div>
-        <span class="dist-bar-row__stat">582 · 25.22%</span>
-      </div>
-      <div class="dist-bar-row">
-        <span class="dist-bar-row__label">Non-functional</span>
-        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--nonfunc" style="width: 21.36%;"></div></div>
-        <span class="dist-bar-row__stat">493 · 21.36%</span>
-      </div>
-      <div class="dist-bar-row">
-        <span class="dist-bar-row__label">Supertrans</span>
-        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--super" style="width: 3.68%;"></div></div>
-        <span class="dist-bar-row__stat">85 · 3.68%</span>
+    </form>
+
+    {% if error_message %}
+    <div class="note-block note-block--caution" style="margin-top: var(--space-5);">
+      <div class="note-block__title">Invalid Mutation Input</div>
+      <p>{{ error_message }}</p>
+    </div>
+    {% endif %}
+
+    {% if prediction %}
+    <div style="margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--border-light);">
+      <div class="grid-two">
+        <div>
+          <span class="meta-line">MODEL OUTPUT ({{ prediction.model_name }})</span>
+          <h3 class="sub-title" style="font-size: var(--text-2xl); margin-top: var(--space-2); margin-bottom: var(--space-3);">
+            {{ prediction.input_aa_change }} → {{ prediction.predicted_class }}
+          </h3>
+
+          <dl class="spec-list" style="margin-bottom: var(--space-5);">
+            <div class="spec-list__row">
+              <dt>Parsed substitution</dt>
+              <dd>{{ prediction.parsed.wt_aa }} → {{ prediction.parsed.mut_aa }} at residue {{ prediction.parsed.position }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>TP53 protein domain</dt>
+              <dd>{{ prediction.parsed.domain }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Observed NCI corpus label</dt>
+              <dd>{{ prediction.nci_reference.observed_nci_class or "Not labelled in NCI corpus" }}</dd>
+            </div>
+          </dl>
+
+          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Class Probabilities</h4>
+          <div class="dist-bars" style="margin-top: 0; margin-bottom: 0;">
+            {% for p in prediction.probabilities %}
+            <div class="dist-bar-row">
+              <span class="dist-bar-row__label">{{ p.class }}</span>
+              <div class="dist-bar-track">
+                <div
+                  class="dist-bar-fill {% if p.class == 'Partially functional' %}dist-bar-fill--partial{% elif p.class == 'Non-functional' %}dist-bar-fill--nonfunc{% elif p.class == 'Supertrans' %}dist-bar-fill--super{% endif %}"
+                  style="width: {{ p.percent }}%;"
+                ></div>
+              </div>
+              <span class="dist-bar-row__stat">{{ "%.1f"|format(p.percent) }}%</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Engineered Feature Summary</h4>
+          <dl class="spec-list" style="margin-bottom: var(--space-5);">
+            <div class="spec-list__row">
+              <dt>BLOSUM62 score</dt>
+              <dd>{{ prediction.features.blosum62 }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Grantham distance</dt>
+              <dd>{{ prediction.features.grantham_distance }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Δ Molecular weight (Da)</dt>
+              <dd>{{ "%+.2f"|format(prediction.features.delta_mw) }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Δ Hydrophobicity (KD)</dt>
+              <dd>{{ "%+.2f"|format(prediction.features.delta_hydrophobicity) }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Δ Polarity</dt>
+              <dd>{{ "%+.2f"|format(prediction.features.delta_polarity) }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Δ Side-chain volume</dt>
+              <dd>{{ "%+.1f"|format(prediction.features.delta_volume) }}</dd>
+            </div>
+            <div class="spec-list__row">
+              <dt>Δ Net charge</dt>
+              <dd>{{ "%+.1f"|format(prediction.features.delta_charge) }}</dd>
+            </div>
+          </dl>
+
+          <aside class="note-block note-block--caution">
+            <div class="note-block__title">Research Model Scope</div>
+            <p>{{ prediction.disclaimer }}</p>
+          </aside>
+        </div>
       </div>
     </div>
+    {% endif %}
+  </div>
+</section>
 
-    <div class="table-wrap" style="margin-top: var(--space-5);">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Class</th>
-            <th class="num">Variants</th>
-            <th class="num">Share</th>
-            <th class="num">Residue Positions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Functional</td>
-            <td class="num">1,148</td>
-            <td class="num">49.74%</td>
-            <td class="num">309</td>
-          </tr>
-          <tr>
-            <td>Partially functional</td>
-            <td class="num">582</td>
-            <td class="num">25.22%</td>
-            <td class="num">248</td>
-          </tr>
-          <tr>
-            <td>Non-functional</td>
-            <td class="num">493</td>
-            <td class="num">21.36%</td>
-            <td class="num">168</td>
-          </tr>
-          <tr>
-            <td>Supertrans</td>
-            <td class="num">85</td>
-            <td class="num">3.68%</td>
-            <td class="num">49</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+{% if metadata %}
+<section class="section">
+  <h2 class="section-title">Residue-Grouped Cross-Validation Results (5-Fold StratifiedGroupKFold)</h2>
+  <p class="prose">
+    Evaluated on <strong>{{ "{:,}".format(metadata.dataset.n_variants) }}</strong> unique labelled missense
+    variants across <strong>{{ metadata.dataset.n_residue_positions }}</strong> residue positions.
+    Zero residue positions appear in both training and validation splits in any fold.
+  </p>
+
+  <div class="table-wrap" style="margin-top: var(--space-4); margin-bottom: var(--space-6);">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">Out-of-Fold Macro-F1</th>
+          <th class="num">Balanced Accuracy</th>
+          <th class="num">Overall Accuracy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Random Forest</strong> (300 trees, balanced_subsample)</td>
+          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_balanced_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_accuracy) }}</td>
+        </tr>
+        <tr>
+          <td>Logistic Regression (baseline comparison, balanced)</td>
+          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_macro_f1) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_balanced_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_accuracy) }}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
-  <div class="workstation-stack">
-    <aside class="panel panel--blue-top">
-      <div class="panel__head">
-        <span class="panel__title">2 · PLANNED MODELLING METHODOLOGY</span>
-        <span class="badge badge--blue">Residue-Grouped CV</span>
+  <div class="grid-two">
+    <div>
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Random Forest Per-Class Performance</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th class="num">Precision</th>
+              <th class="num">Recall</th>
+              <th class="num">F1</th>
+              <th class="num">Support</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in metadata.random_forest_cv.per_class %}
+            <tr>
+              <td>{{ row.class }}</td>
+              <td class="num">{{ "%.4f"|format(row.precision) }}</td>
+              <td class="num">{{ "%.4f"|format(row.recall) }}</td>
+              <td class="num">{{ "%.4f"|format(row.f1_score) }}</td>
+              <td class="num">{{ row.support }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <dl class="readout-list">
-        <div class="readout-list__row">
-          <dt>Validation Scheme</dt>
-          <dd>StratifiedGroupKFold (5-fold)</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Group Key</dt>
-          <dd>Parsed residue position</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Models Planned</dt>
-          <dd>Logistic Regression · Random Forest</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Leakage Exclusions</dt>
-          <dd>Assay columns &amp; external predictors</dd>
-        </div>
-      </dl>
-    </aside>
+    </div>
 
-    <aside class="panel panel--secondary panel--amber-top">
-      <div class="panel__head">
-        <span class="panel__title">3 · MODEL EVALUATION RESULTS</span>
-        <span class="badge badge--amber">Results Do Not Exist Yet</span>
+    <div>
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Out-of-Fold Confusion Matrix (Rows = Actual)</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Actual \ Pred</th>
+              <th class="num">Func</th>
+              <th class="num">Part</th>
+              <th class="num">Non-f</th>
+              <th class="num">Super</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set short_names = ['Func', 'Part', 'Non-f', 'Super'] %}
+            {% for row_idx in range(4) %}
+            <tr>
+              <td>{{ metadata.dataset.class_order[row_idx] }}</td>
+              {% for col_val in metadata.random_forest_cv.confusion_matrix[row_idx] %}
+              <td class="num">{{ col_val }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <p style="font-size: var(--text-sm);">
-        No model has been trained yet. Evaluation metrics will appear here only after Phase 3
-        training completes on held-out residue positions.
-      </p>
-      <dl class="readout-list">
-        <div class="readout-list__row">
-          <dt>Macro-F1</dt>
-          <dd>Not yet computed</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Balanced Accuracy</dt>
-          <dd>Not yet computed</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Per-Class Precision / Recall</dt>
-          <dd>Not yet computed</dd>
-        </div>
-        <div class="readout-list__row">
-          <dt>Confusion Matrices</dt>
-          <dd>Not yet computed</dd>
-        </div>
-      </dl>
-    </aside>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">Observed Dataset Distribution (Phase 1 Audit)</h2>
+  <p class="prose">
+    Deduplicated labelled corpus from <code>MutationView_r21.csv</code>: <strong>2,308 unique labelled missense variants</strong>
+    across <strong>391 residue positions</strong>. All four classes are preserved separately.
+  </p>
+
+  <div class="dist-bars" role="region" aria-label="TransactivationClass distribution">
+    <div class="dist-bar-row">
+      <span class="dist-bar-row__label">Functional</span>
+      <div class="dist-bar-track"><div class="dist-bar-fill" style="width: 49.74%;"></div></div>
+      <span class="dist-bar-row__stat">1,148 · 49.74%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-bar-row__label">Partially functional</span>
+      <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--partial" style="width: 25.22%;"></div></div>
+      <span class="dist-bar-row__stat">582 · 25.22%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-bar-row__label">Non-functional</span>
+      <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--nonfunc" style="width: 21.36%;"></div></div>
+      <span class="dist-bar-row__stat">493 · 21.36%</span>
+    </div>
+    <div class="dist-bar-row">
+      <span class="dist-bar-row__label">Supertrans</span>
+      <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--super" style="width: 3.68%;"></div></div>
+      <span class="dist-bar-row__stat">85 · 3.68%</span>
+    </div>
   </div>
 </section>
 {% endblock %}

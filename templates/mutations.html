@@ -3,129 +3,164 @@
 {% block title %}FIELDNOTES — Mutation Explorer{% endblock %}
 
 {% block content %}
-<header class="module-header">
-  <div>
-    <span class="section-label">MODULE 02 · VARIANT INVESTIGATION WORKBENCH</span>
+<header class="page-header">
+  <div class="page-header__top">
     <h1 class="page-title">Mutation Explorer</h1>
+    <span class="status-note status-note--blue">Active · {{ "{:,}".format(results.total_corpus_variants) }} Canonical Missense Variants</span>
   </div>
-  <span class="badge badge--amber">Development State · Preprocessing Pending</span>
+  <p class="lead page-header__lead">
+    Filter audited TP53 canonical missense variants and inspect independently derived sequence,
+    BLOSUM62, Grantham distance, and physicochemical descriptors.
+  </p>
 </header>
 
-<section class="band grid-split">
-  <div class="panel panel--blue-top">
-    <div class="panel__head">
-      <span class="panel__title">VARIANT QUERY CONSOLE</span>
-      <span class="badge badge--amber">Controls Inactive</span>
-    </div>
+<section class="section">
+  <div class="surface-box">
+    <h2 class="section-title">Search Canonical Missense Corpus</h2>
 
-    <form class="field-stack" onsubmit="return false;" aria-label="Disabled variant investigation controls">
+    <form method="get" action="{{ url_for('mutations') }}" class="field-stack">
       <div class="field-pair">
         <div class="field">
-          <label class="field__label" for="aa-search">Mutation Search (AAchange)</label>
+          <label class="field__label" for="aa-search">Variant or Position (e.g. Y220C, V147L, or 220)</label>
           <input
             id="aa-search"
+            name="q"
             class="input input--mono"
             type="text"
-            placeholder="e.g. Y220C, R248W, S241P"
-            disabled
-          >
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="aa-sub">Amino-Acid Substitution</label>
-          <input
-            id="aa-sub"
-            class="input input--mono"
-            type="text"
-            placeholder="WT → Mutant (20 canonical AA)"
-            disabled
-          >
-        </div>
-      </div>
-
-      <div class="field-pair">
-        <div class="field">
-          <label class="field__label" for="res-pos">Residue Position (1–393)</label>
-          <input
-            id="res-pos"
-            class="input input--mono"
-            type="text"
-            placeholder="Parsed from AAchange"
-            disabled
+            value="{{ query }}"
+            placeholder="e.g. Y220C, V147L, 220"
           >
         </div>
 
         <div class="field">
           <label class="field__label" for="protein-domain">Protein Domain</label>
-          <select id="protein-domain" class="select" disabled>
-            <option>All TP53 domains (Phase 2)</option>
-            <option>TAD1/2 (1–61)</option>
-            <option>PRD (62–93)</option>
-            <option>DBD (94–292)</option>
-            <option>OD (325–356)</option>
-            <option>CTD (364–393)</option>
+          <select id="protein-domain" name="domain" class="select">
+            <option value="">All TP53 domains</option>
+            {% for dom_val, dom_label in [
+              ('TAD', 'TAD (1–61)'),
+              ('PRD', 'PRD (62–93)'),
+              ('DBD', 'DBD (94–292)'),
+              ('NLS_Linker', 'NLS / Linker (293–324)'),
+              ('OD', 'OD (325–356)'),
+              ('Linker', 'Linker (357–363)'),
+              ('CTD', 'CTD (364–393)')
+            ] %}
+              <option value="{{ dom_val }}" {% if domain == dom_val %}selected{% endif %}>{{ dom_label }}</option>
+            {% endfor %}
           </select>
         </div>
       </div>
 
-      <div class="btn-row">
-        <button class="btn btn-primary" type="button" disabled>Compute Descriptors</button>
-        <button class="btn btn-outline" type="button" disabled>Reset Query</button>
+      <div class="field-pair">
+        <div class="field">
+          <label class="field__label" for="label-filter">NCI TransactivationClass Status</label>
+          <select id="label-filter" name="label_filter" class="select">
+            <option value="all" {% if label_filter == 'all' %}selected{% endif %}>All canonical missense (labelled &amp; unlabelled)</option>
+            <option value="labelled" {% if label_filter == 'labelled' %}selected{% endif %}>Labelled only (2,308)</option>
+            <option value="unlabelled" {% if label_filter == 'unlabelled' %}selected{% endif %}>Unlabelled only (5,150)</option>
+            <option value="Functional" {% if label_filter == 'Functional' %}selected{% endif %}>Functional</option>
+            <option value="Partially functional" {% if label_filter == 'Partially functional' %}selected{% endif %}>Partially functional</option>
+            <option value="Non-functional" {% if label_filter == 'Non-functional' %}selected{% endif %}>Non-functional</option>
+            <option value="Supertrans" {% if label_filter == 'Supertrans' %}selected{% endif %}>Supertrans</option>
+          </select>
+        </div>
+
+        <div class="field" style="justify-content: flex-end;">
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Filter Variants</button>
+            <a class="btn btn-outline" href="{{ url_for('mutations') }}">Reset</a>
+          </div>
+        </div>
       </div>
     </form>
   </div>
-
-  <aside class="callout">
-    <div class="callout__title">DEVELOPMENT STATE NOTICE</div>
-    <p>
-      Phase 2 preprocessing and feature extraction have not been implemented yet. Controls remain
-      intentionally disabled so this interface never fabricates variant annotations or scores.
-    </p>
-    <p>
-      Once implemented, filtering will restrict <code>AAchange</code> strictly to the 20 canonical
-      amino acids (<code>ACDEFGHIKLMNPQRSTVWY</code>) to exclude the 688 nonsense <code>X</code>
-      rows identified in the Phase 1 audit.
-    </p>
-  </aside>
 </section>
 
-<section class="band">
-  <span class="section-label">PLANNED FEATURE SPECIFICATION</span>
-  <h2 class="section-title" style="margin-bottom: var(--space-4);">
-    BLOSUM62, Grantham &amp; Physicochemical Descriptors
-  </h2>
+{% if results.query_error %}
+<section class="section">
+  <div class="note-block note-block--caution">
+    <div class="note-block__title">Invalid Variant Input</div>
+    <p>{{ results.query_error }}</p>
+  </div>
+</section>
+{% elif results.parsed_query_features %}
+<section class="section">
+  <h2 class="section-title">Computed Features for {{ results.parsed_query_features.AAchange }}</h2>
+  <div class="surface-box">
+    <dl class="spec-list">
+      <div class="spec-list__row">
+        <dt>Substitution / Position / Domain</dt>
+        <dd>{{ results.parsed_query_features.wt_aa }} → {{ results.parsed_query_features.mut_aa }} · pos {{ results.parsed_query_features.position }} · {{ results.parsed_query_features.domain }}</dd>
+      </div>
+      <div class="spec-list__row">
+        <dt>BLOSUM62 / Grantham Distance</dt>
+        <dd>{{ results.parsed_query_features.blosum62 }} / {{ results.parsed_query_features.grantham_distance }}</dd>
+      </div>
+      <div class="spec-list__row">
+        <dt>Δ Molecular Weight (Da)</dt>
+        <dd>{{ results.parsed_query_features.delta_mw }} (|Δ| {{ results.parsed_query_features.abs_delta_mw }})</dd>
+      </div>
+      <div class="spec-list__row">
+        <dt>Δ Hydrophobicity (Kyte-Doolittle)</dt>
+        <dd>{{ results.parsed_query_features.delta_hydrophobicity }}</dd>
+      </div>
+      <div class="spec-list__row">
+        <dt>Δ Polarity / Δ Volume / Δ Charge</dt>
+        <dd>{{ results.parsed_query_features.delta_polarity }} / {{ results.parsed_query_features.delta_volume }} / {{ results.parsed_query_features.delta_charge }}</dd>
+      </div>
+    </dl>
+    <div style="margin-top: var(--space-4);">
+      <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation=results.parsed_query_features.AAchange) }}">
+        Run ML Functional Prediction for {{ results.parsed_query_features.AAchange }} →
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
 
+<section class="section">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-4);">
+    <h2 class="section-title" style="margin-bottom: 0;">Variant Records</h2>
+    <span class="meta-line">Showing {{ results.shown_count }} of {{ "{:,}".format(results.total_matches) }} matching variants</span>
+  </div>
+
+  {% if results.records %}
   <div class="table-wrap">
     <table class="data-table">
       <thead>
         <tr>
-          <th>Descriptor Group</th>
-          <th>Variables</th>
-          <th>Derivation Rule</th>
-          <th>Status</th>
+          <th>AAchange</th>
+          <th class="num">Pos</th>
+          <th>Domain</th>
+          <th class="num">BLOSUM62</th>
+          <th class="num">Grantham</th>
+          <th class="num">ΔMW</th>
+          <th class="num">ΔHydroph.</th>
+          <th>NCI Label</th>
+          <th>Predict</th>
         </tr>
       </thead>
       <tbody>
+        {% for row in results.records %}
         <tr>
-          <td>Sequence &amp; Coordinate</td>
-          <td><code>wt_aa</code>, <code>mut_aa</code>, <code>position</code>, <code>domain</code></td>
-          <td>Parsed from <code>AAchange</code> (avoids 47 boundary shifts in raw <code>Codon_number</code>)</td>
-          <td><span class="badge badge--amber">Pending</span></td>
+          <td class="mono" style="color: var(--text-navy); font-weight: 500;">{{ row.AAchange }}</td>
+          <td class="num">{{ row.position }}</td>
+          <td class="mono">{{ row.domain }}</td>
+          <td class="num">{{ "%.0f"|format(row.blosum62) }}</td>
+          <td class="num">{{ "%.1f"|format(row.grantham_distance) }}</td>
+          <td class="num">{{ "%+.2f"|format(row.delta_mw) }}</td>
+          <td class="num">{{ "%+.1f"|format(row.delta_hydrophobicity) }}</td>
+          <td>{{ row.TransactivationClass or "Unlabelled" }}</td>
+          <td><a href="{{ url_for('functional_analysis', mutation=row.AAchange) }}">Predict</a></td>
         </tr>
-        <tr>
-          <td>Substitution Matrices</td>
-          <td><code>blosum62</code>, <code>grantham_distance</code></td>
-          <td>Deterministic lookup from wild-type to replacement amino acid</td>
-          <td><span class="badge badge--amber">Pending</span></td>
-        </tr>
-        <tr>
-          <td>Physicochemical Changes</td>
-          <td>Molecular weight, hydrophobicity, polarity, side-chain volume, net charge</td>
-          <td>Signed and absolute deltas computed solely from residue physicochemical constants</td>
-          <td><span class="badge badge--amber">Pending</span></td>
-        </tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  <div class="note-block">
+    <p>No canonical missense records in the audited NCI corpus matched that filter.</p>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}

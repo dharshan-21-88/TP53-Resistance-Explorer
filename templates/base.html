@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}FIELDNOTES — TP53 Research Workstation{% endblock %}</title>
-  <meta name="description" content="FIELDNOTES: An exploratory computational biology workstation studying TP53 missense function, Y220C secondary alterations, and p53-Y220C reactivator evidence.">
+  <title>{% block title %}FIELDNOTES — TP53 Research Application{% endblock %}</title>
+  <meta name="description" content="FIELDNOTES: An exploratory TP53 mutation research platform studying TP53 missense function, Y220C secondary alterations, and p53-Y220C reactivator literature.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
@@ -17,21 +17,13 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to workspace</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <div class="workstation-shell">
-    <div class="status-strip" role="note" aria-label="Workstation telemetry">
-      <div class="container status-strip__inner">
-        <span>LOCUS TP53 · 17p13.1 · 393 AA · CORPUS NCI r21 (AUDITED) · MODELS NOT TRAINED</span>
-        <span class="status-strip__caution">RESEARCH INSTRUMENT ONLY · NOT FOR CLINICAL DIAGNOSIS</span>
-      </div>
-    </div>
-
-    <header class="topbar">
-      <div class="container topbar__inner">
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="container site-header__inner">
         <a class="brand" href="{{ url_for('index') }}">
           <span class="brand__name">FIELDNOTES</span>
-          <span class="brand__sep" aria-hidden="true"></span>
           <span class="brand__locus">TP53 / Y220C</span>
         </a>
 
@@ -40,79 +32,63 @@
           type="button"
           data-nav-toggle
           aria-expanded="false"
-          aria-controls="workstation-topnav"
+          aria-controls="primary-navigation"
         >
           Menu
         </button>
 
-        <nav class="topnav" id="workstation-topnav" data-topnav aria-label="Primary navigation">
+        <nav class="topnav" id="primary-navigation" data-topnav aria-label="Primary navigation">
           <ul class="topnav__list">
             <li>
               <a
                 class="topnav__link {% if active_page == 'overview' %}is-active{% endif %}"
                 href="{{ url_for('index') }}"
                 {% if active_page == 'overview' %}aria-current="page"{% endif %}
-              >
-                <span class="topnav__code">01</span>
-                <span>Overview</span>
-              </a>
+              >Overview</a>
             </li>
             <li>
               <a
                 class="topnav__link {% if active_page == 'mutations' %}is-active{% endif %}"
                 href="{{ url_for('mutations') }}"
                 {% if active_page == 'mutations' %}aria-current="page"{% endif %}
-              >
-                <span class="topnav__code">02</span>
-                <span>Mutation Explorer</span>
-              </a>
+              >Mutation Explorer</a>
             </li>
             <li>
               <a
                 class="topnav__link {% if active_page == 'functional_analysis' %}is-active{% endif %}"
                 href="{{ url_for('functional_analysis') }}"
                 {% if active_page == 'functional_analysis' %}aria-current="page"{% endif %}
-              >
-                <span class="topnav__code">03</span>
-                <span>Functional Analysis</span>
-              </a>
+              >Functional Analysis</a>
             </li>
             <li>
               <a
                 class="topnav__link {% if active_page == 'structure' %}is-active{% endif %}"
                 href="{{ url_for('structure') }}"
                 {% if active_page == 'structure' %}aria-current="page"{% endif %}
-              >
-                <span class="topnav__code">04</span>
-                <span>Structure Viewer</span>
-              </a>
+              >Structure Viewer</a>
             </li>
             <li>
               <a
                 class="topnav__link {% if active_page == 'evidence' %}is-active{% endif %}"
                 href="{{ url_for('evidence') }}"
                 {% if active_page == 'evidence' %}aria-current="page"{% endif %}
-              >
-                <span class="topnav__code">05</span>
-                <span>Evidence Archive</span>
-              </a>
+              >Evidence Archive</a>
             </li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main id="main-content" class="workspace-main">
+    <main id="main-content" class="site-main">
       <div class="container">
         {% block content %}{% endblock %}
       </div>
     </main>
 
-    <footer class="workstation-footer">
-      <div class="container workstation-footer__inner">
-        <span>FIELDNOTES · Exploratory TP53 Y220C Secondary Variant Analysis and Structural Visualization System</span>
-        <div class="workstation-footer__links">
-          <a href="{{ url_for('structure') }}">PDB 9BR4 Bay</a>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>FIELDNOTES — Research-support prototype only; not a clinical diagnostic tool or validated drug-resistance predictor.</span>
+        <div class="site-footer__links">
           <a href="{{ url_for('api_status') }}">/api/status</a>
         </div>
       </div>

@@ -64,3 +64,34 @@ static/images/*.png
 *.swo
 .DS_Store
 Thumbs.db
+
+
+# Additional dataset and model formats
+data/*.json
+data/*.joblib
+data/*.pkl
+data/*.pickle
+data/*.pt
+data/*.pth
+data/*.h5
+data/*.keras
+
+# Generated processed datasets
+data/processed/
+
+# Generated model binaries (keep metadata trackable)
+models/*.joblib
+models/*.pkl
+models/*.pickle
+models/*.pt
+models/*.pth
+models/*.h5
+models/*.keras
+
+# Generated notebook outputs
+notebooks/.ipynb_checkpoints/
+
+# Python profiling and temporary files
+.prof
+*.tmp
+*.bak

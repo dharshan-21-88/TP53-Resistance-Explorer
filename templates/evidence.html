@@ -3,76 +3,129 @@
 {% block title %}FIELDNOTES — Evidence Archive | Evidence &amp; Literature{% endblock %}
 
 {% block content %}
-<header class="module-header">
-  <div>
-    <span class="section-label">MODULE 05 · CURATED EVIDENCE &amp; LITERATURE ARCHIVE</span>
+<header class="page-header">
+  <div class="page-header__top">
     <h1 class="page-title">Evidence Archive</h1>
+    <span class="status-note status-note--blue">V147L Case Study Active · Full Curation Pending</span>
   </div>
-  <span class="badge badge--amber">Development State · Evidence Curation Pending</span>
+  <p class="lead page-header__lead">
+    Curated Evidence &amp; Literature framework organizing secondary TP53 Y220C alterations and
+    p53-Y220C reactivator findings into explicit epistemic categories.
+  </p>
 </header>
 
-<section class="band">
-  <div class="panel panel--blue-top">
-    <div class="panel__head">
-      <span class="panel__title">PRIMARY LITERATURE CONTEXT</span>
-      <span class="badge badge--blue">Anchor Citation</span>
-    </div>
-    <p style="color: var(--text-primary); font-size: var(--text-lg); margin-bottom: var(--space-2);">
+<section class="section">
+  <h2 class="section-title">Primary Literature Basis</h2>
+  <div class="note-block">
+    <p style="color: var(--text-navy); margin-bottom: var(--space-2);">
       de la Cruz et al. (2026), <em>“Acquired On-Target Alterations Drive Clinical Resistance to p53-Y220C Reactivators”</em>,
       <strong>Cancer Discovery</strong>, 16:677–685.
     </p>
     <p>
-      In Phase 5, variant-level notes from this study will be archived under the four epistemic
-      categories below without inventing additional citations or experimental claims.
+      Published observations are organized below to keep established experimental or clinical evidence
+      clearly separated from mechanistic hypotheses and open questions.
     </p>
   </div>
 </section>
 
-<section class="band">
-  <span class="section-label">EPISTEMIC EVIDENCE TAXONOMY</span>
-  <h2 class="section-title" style="margin-bottom: var(--space-4);">
-    Four Evidence Categories
-  </h2>
+<section class="section">
+  <h2 class="section-title">Y220C Secondary Mutation Case Study: V147L</h2>
+  <p class="prose">
+    Secondary alterations co-occurring in TP53 Y220C contexts illustrate why individual baseline
+    transactivation status cannot be conflated with reactivator drug resistance.
+  </p>
 
-  <div class="tier-grid">
-    <article class="tier-folio tier-folio--blue">
-      <div class="tier-folio__num">01 · CATEGORY</div>
-      <h3 class="tier-folio__title">Established clinical / experimental finding</h3>
+  <div class="grid-two" style="margin-top: var(--space-5);">
+    <div class="surface-box">
+      <h3 class="sub-title" style="margin-bottom: var(--space-3);">Individual Variant Profiles (Pipeline Data)</h3>
+      <dl class="spec-list">
+        {% if v147l %}
+        <div class="spec-list__row">
+          <dt>V147L NCI baseline label</dt>
+          <dd>{{ v147l.nci_reference.observed_nci_class }}</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>V147L BLOSUM62 / Grantham</dt>
+          <dd>{{ v147l.features.blosum62 }} / {{ v147l.features.grantham_distance }}</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>V147L ML prediction (RF)</dt>
+          <dd>{{ v147l.predicted_class }} ({{ "%.1f"|format(v147l.predicted_probability * 100) }}%)</dd>
+        </div>
+        {% endif %}
+        {% if y220c %}
+        <div class="spec-list__row">
+          <dt>Y220C NCI baseline label</dt>
+          <dd>{{ y220c.nci_reference.observed_nci_class }}</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Y220C BLOSUM62 / Grantham</dt>
+          <dd>{{ y220c.features.blosum62 }} / {{ y220c.features.grantham_distance }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+      <div style="margin-top: var(--space-4);">
+        <a class="btn btn-outline" href="{{ url_for('functional_analysis', mutation='V147L') }}">Inspect V147L in Functional Analysis →</a>
+      </div>
+    </div>
+
+    <div class="note-block note-block--caution">
+      <div class="note-block__title">Interpretive Distinctions for Y220C / V147L</div>
       <p>
-        Findings directly demonstrated by reported clinical progression samples or validated
-        biochemical and cellular assays in primary literature.
+        <strong>1. Individual status ≠ drug response:</strong> Individually, <code>V147L</code> is
+        a conservative hydrophobic substitution (Val → Leu, Grantham {{ v147l.features.grantham_distance if v147l else "31.78" }})
+        labelled <code>Partially functional</code> in NCI yeast assays. That baseline readout does
+        not measure how <code>V147L</code> affects p53-Y220C reactivator binding or drug response
+        when combined with <code>Y220C</code>.
       </p>
-      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
+      <p>
+        <strong>2. Observation vs. hypothesis:</strong> Reported secondary alterations such as
+        <code>V147L</code> in Y220C reactivator studies (de la Cruz et al., 2026) motivate structural
+        and functional hypotheses, but specific drug-binding impairment remains a hypothesis unless
+        directly shown experimentally.
+      </p>
+      <p>
+        <strong>3. No inferred cis configuration:</strong> Observing two TP53 variants in a sample
+        does not establish that they reside on the same allele (<em>in cis</em>) without direct
+        phasing or molecule-level sequencing evidence. FIELDNOTES does not predict clinical drug resistance.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Evidence Categories</h2>
+
+  <div class="evidence-grid">
+    <article class="evidence-block evidence-block--blue">
+      <h3 class="evidence-block__title">01 — Established clinical / experimental finding</h3>
+      <p>
+        Findings directly demonstrated in reported patient progression samples or validated
+        experimental assays in peer-reviewed primary literature.
+      </p>
     </article>
 
-    <article class="tier-folio">
-      <div class="tier-folio__num">02 · CATEGORY</div>
-      <h3 class="tier-folio__title">Preclinical / laboratory observation</h3>
+    <article class="evidence-block">
+      <h3 class="evidence-block__title">02 — Preclinical / laboratory observation</h3>
       <p>
-        Alterations observed in laboratory selection or cell-based sensitivity screens that are
-        not yet proven as drivers of clinical resistance.
+        Alterations associated with reduced sensitivity in cellular or laboratory selection models
+        that are not yet established as clinical resistance drivers.
       </p>
-      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
     </article>
 
-    <article class="tier-folio tier-folio--amber">
-      <div class="tier-folio__num">03 · CATEGORY</div>
-      <h3 class="tier-folio__title">Mechanistic hypothesis</h3>
+    <article class="evidence-block evidence-block--caution">
+      <h3 class="evidence-block__title">03 — Mechanistic hypothesis</h3>
       <p>
-        Proposed structural or binding-pocket mechanisms (including cavity-adjacent substitutions)
-        awaiting direct experimental validation.
+        Proposed structural or binding-pocket alterations awaiting direct experimental validation.
       </p>
-      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
     </article>
 
-    <article class="tier-folio tier-folio--amber">
-      <div class="tier-folio__num">04 · CATEGORY</div>
-      <h3 class="tier-folio__title">Unknown / open question</h3>
+    <article class="evidence-block evidence-block--caution">
+      <h3 class="evidence-block__title">04 — Unknown / open question</h3>
       <p>
         Unresolved clinical prevalence, variant-specific drug-binding effects, or epistatic
-        interactions explicitly recorded as unknown.
+        interactions explicitly flagged as open questions.
       </p>
-      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
     </article>
   </div>
 </section>

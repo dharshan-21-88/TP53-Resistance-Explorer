@@ -3,72 +3,67 @@
 {% block title %}FIELDNOTES — Structure Viewer{% endblock %}
 
 {% block content %}
-<header class="module-header">
-  <div>
-    <span class="section-label">MODULE 04 · 3D STRUCTURAL CONTEXT WORKSPACE</span>
+<header class="page-header">
+  <div class="page-header__top">
     <h1 class="page-title">Structure Viewer</h1>
+    <span class="status-note">Development State · Viewer Integration Pending</span>
   </div>
-  <span class="badge badge--amber">Development State · Viewer Integration Pending</span>
+  <p class="lead page-header__lead">
+    Structural inspection workspace planned around p53 Y220C crystal coordinates using Biopython.
+  </p>
 </header>
 
-<section class="band grid-viewer">
-  <div class="workstation-stack">
-    <aside class="panel panel--blue-top">
-      <div class="panel__head">
-        <span class="panel__title">REFERENCE STRUCTURE</span>
-        <span class="badge badge--blue">PDB 9BR4</span>
-      </div>
-      <dl class="readout-list">
-        <div class="readout-list__row">
-          <dt>PDB Entry</dt>
+<section class="section grid-asymmetric">
+  <div class="viewer-bay" role="region" aria-label="Reserved 3D molecular viewer area">
+    <span class="meta-line">TARGET: PDB 9BR4 · p53 Y220C + PC-9859</span>
+
+    <div class="viewer-bay__center">
+      <p style="font-weight: 600; color: var(--text-navy); margin-bottom: var(--space-2);">
+        3D Structure Viewer Pending Integration
+      </p>
+      <p class="prose" style="margin: 0 auto;">
+        This viewing area is reserved for genuine structural coordinates from PDB <code>9BR4</code>
+        in Phase 4. No fabricated 3D protein graphic is displayed.
+      </p>
+    </div>
+
+    <span class="meta-line">PARSER: Bio.PDB (planned) · RESIDUE DISTANCE METRICS: PENDING</span>
+  </div>
+
+  <div class="field-stack">
+    <aside class="surface-box">
+      <h2 class="section-title">Reference Structure</h2>
+      <dl class="spec-list">
+        <div class="spec-list__row">
+          <dt>PDB identifier</dt>
           <dd>9BR4</dd>
         </div>
-        <div class="readout-list__row">
-          <dt>Protein Domain</dt>
+        <div class="spec-list__row">
+          <dt>Protein state</dt>
           <dd>p53 Y220C DNA-binding domain</dd>
         </div>
-        <div class="readout-list__row">
-          <dt>Co-crystallized Ligand</dt>
+        <div class="spec-list__row">
+          <dt>Co-crystallized ligand</dt>
           <dd>PC-9859</dd>
         </div>
-        <div class="readout-list__row">
-          <dt>Parser Planned</dt>
+        <div class="spec-list__row">
+          <dt>Parser</dt>
           <dd>Biopython (Bio.PDB)</dd>
         </div>
       </dl>
     </aside>
 
-    <aside class="callout">
-      <div class="callout__title">STRUCTURAL CAVEATS</div>
+    <aside class="note-block note-block--caution">
+      <div class="note-block__title">Structural Caveats</div>
       <p>
-        PDB <code>9BR4</code> contains p53 Y220C bound to <strong>PC-9859</strong>, which is not
-        identical to clinical <strong>rezatapopt (PC14586)</strong>.
+        PDB <code>9BR4</code> contains p53 Y220C complexed with <strong>PC-9859</strong>, which is
+        not identical to clinical <strong>rezatapopt (PC14586)</strong>.
       </p>
       <p>
-        Spatial proximity to the ligand pocket does not prove altered drug binding or a resistance
-        mechanism.
+        Structural proximity to the ligand pocket does not by itself prove altered drug binding or a
+        resistance mechanism.
       </p>
     </aside>
-  </div>
-
-  <div class="viewport-bay" role="region" aria-label="Reserved 3D molecular viewport bay">
-    <div class="viewport-bay__bar">
-      <span>TARGET: PDB 9BR4 · p53 Y220C + PC-9859</span>
-      <span>PARSER: BIO.PDB (NOT MOUNTED)</span>
-    </div>
-
-    <div class="viewport-bay__center">
-      <div class="viewport-bay__status">3D VIEWER INTEGRATION PENDING</div>
-      <p class="prose" style="margin: 0 auto;">
-        Dedicated viewing bay reserved for genuine structural coordinates from PDB <code>9BR4</code>
-        in Phase 4. No synthetic protein diagram is rendered here.
-      </p>
-    </div>
-
-    <div class="viewport-bay__bar">
-      <span>RESIDUE SELECTION: INACTIVE</span>
-      <span>DISTANCE CALCULATIONS: PENDING PHASE 4</span>
-    </div>
   </div>
 </section>
 {% endblock %}

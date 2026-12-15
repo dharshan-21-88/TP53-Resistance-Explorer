@@ -1,342 +1,288 @@
 {% extends "base.html" %}
 
-{% block title %}FIELDNOTES — Overview | TP53 Research Workstation{% endblock %}
+{% block title %}FIELDNOTES — Overview | TP53 Research Application{% endblock %}
 
 {% block content %}
-<section class="band band--top">
-  <div class="grid-workstation">
-    <div class="workstation-stack">
-      <div class="identity-block">
-        <div class="identity-block__top">
-          <span class="locus-pill">TP53 / Y220C</span>
-          <span class="badge badge--blue">An exploratory TP53 mutation research platform</span>
-        </div>
+<section class="section section--first">
+  <div class="grid-asymmetric">
+    <div>
+      <span class="meta-line">TP53 (17p13.1) · Exploratory Bioinformatics Platform</span>
+      <h1 class="page-title" style="margin-top: var(--space-2);">
+        TP53 Missense Function &amp; Y220C Secondary Alterations
+      </h1>
+      <p class="lead" style="margin-top: var(--space-4);">
+        FIELDNOTES examines TP53 missense functional classifications, sequence-derived
+        physicochemical features, and published evidence on secondary resistance to p53-Y220C
+        reactivators such as rezatapopt (PC14586).
+      </p>
 
-        <h1 class="page-title identity-block__title">
-          TP53 Missense Function &amp; Y220C Secondary Variant Workstation
-        </h1>
-
-        <p class="lead">
-          Investigating general TP53 missense functional classification, secondary on-target
-          alterations, and published evidence surrounding resistance to p53-Y220C reactivators such
-          as rezatapopt (PC14586).
-        </p>
-
-        <div class="research-question-strip">
-          <span class="research-question-strip__label">PRIMARY ML RESEARCH QUESTION</span>
+      <div class="question-statement">
+        <span class="question-statement__label">Primary ML Research Question</span>
+        <p class="question-statement__text">
           “Can independently derived amino-acid sequence, physicochemical and positional features
           predict general TP53 functional classification when evaluated on previously unseen residue
           positions?”
-        </div>
-      </div>
-
-      <div class="schematic-bay" aria-labelledby="schematic-title">
-        <div class="schematic-bay__head">
-          <h2 class="schematic-bay__title" id="schematic-title">
-            HUMAN TP53 POLYPEPTIDE COORDINATE SCHEMATIC (RESIDUES 1–393)
-          </h2>
-          <span class="badge badge--blue">Schematic · Sequence Track (Not a 3D Structure)</span>
-        </div>
-
-        <svg
-          class="schematic-svg"
-          viewBox="0 0 960 172"
-          role="img"
-          aria-labelledby="schematic-svg-title schematic-svg-desc"
-        >
-          <title id="schematic-svg-title">Schematic diagram of human TP53 residue domains from 1 to 393 highlighting Y220C</title>
-          <desc id="schematic-svg-desc">
-            Linear primary sequence schematic showing TAD1/2 (1-61), PRD (62-93), DNA-binding domain (94-292) with residue 220 (Y220C) highlighted in blue, oligomerization domain (325-356), and C-terminal domain (364-393).
-          </desc>
-
-          <!-- Baseline polypeptide axis -->
-          <line x1="30" y1="88" x2="930" y2="88" stroke="#788796" stroke-width="2" />
-
-          <!-- TAD 1-61 -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="Transactivation Domain (TAD1/2)"
-            data-domain-coords="Residues 1–61"
-            data-domain-note="N-terminal transcriptional activation region."
-          >
-            <rect x="30" y="72" width="138" height="32" rx="2" fill="#202B37" stroke="#788796" stroke-width="1" />
-            <text x="99" y="92" fill="#E8EDF2" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">TAD (1–61)</text>
-          </g>
-
-          <!-- PRD 62-93 -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="Proline-Rich Domain (PRD)"
-            data-domain-coords="Residues 62–93"
-            data-domain-note="Includes codon 72 polymorphism (unlabelled in MutationView TransactivationClass)."
-          >
-            <rect x="170" y="72" width="71" height="32" rx="2" fill="#17212B" stroke="#788796" stroke-width="1" />
-            <text x="205.5" y="92" fill="#AAB6C2" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">PRD</text>
-          </g>
-
-          <!-- DBD 94-292 -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="DNA-Binding Domain (DBD)"
-            data-domain-coords="Residues 94–292"
-            data-domain-note="Core structured domain housing Y220C and major contact/structural missense variants."
-          >
-            <rect x="243" y="66" width="455" height="44" rx="2" fill="#263442" stroke="#7199D1" stroke-width="1.25" />
-            <text x="355" y="92" fill="#E8EDF2" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">DNA-BINDING DOMAIN (94–292)</text>
-          </g>
-
-          <!-- OD 325-356 -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="Oligomerization Domain (OD)"
-            data-domain-coords="Residues 325–356"
-            data-domain-note="Tetramerization interface."
-          >
-            <rect x="774" y="72" width="71" height="32" rx="2" fill="#202B37" stroke="#788796" stroke-width="1" />
-            <text x="809.5" y="92" fill="#E8EDF2" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">OD</text>
-          </g>
-
-          <!-- CTD 364-393 -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="C-Terminal Regulatory Domain (CTD)"
-            data-domain-coords="Residues 364–393"
-            data-domain-note="Basic regulatory region."
-          >
-            <rect x="863" y="72" width="67" height="32" rx="2" fill="#17212B" stroke="#788796" stroke-width="1" />
-            <text x="896.5" y="92" fill="#AAB6C2" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">CTD</text>
-          </g>
-
-          <!-- Positional reference ticks -->
-          <line x1="193" y1="104" x2="193" y2="124" stroke="#D69A72" stroke-width="1" stroke-dasharray="2 2" />
-          <text x="193" y="138" fill="#D69A72" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">P72 (unlabelled)</text>
-
-          <line x1="430" y1="110" x2="430" y2="122" stroke="#788796" stroke-width="1" />
-          <text x="430" y="135" fill="#AAB6C2" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">175</text>
-
-          <line x1="597" y1="110" x2="597" y2="122" stroke="#788796" stroke-width="1" />
-          <text x="597" y="135" fill="#AAB6C2" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">248</text>
-
-          <line x1="655" y1="110" x2="655" y2="122" stroke="#788796" stroke-width="1" />
-          <text x="655" y="135" fill="#AAB6C2" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">273</text>
-
-          <!-- Focal Y220C Marker (pos 220) -->
-          <g
-            class="domain-btn"
-            tabindex="0"
-            role="button"
-            data-domain-btn
-            data-domain-title="Focal Residue 220 (p.Y220C)"
-            data-domain-coords="Residue 220 · DBD S7/S8 Pocket"
-            data-domain-note="Target cavity for p53-Y220C reactivators; MutationView TransactivationClass = non-functional."
-          >
-            <line x1="533" y1="36" x2="533" y2="114" stroke="#7199D1" stroke-width="2" />
-            <circle cx="533" cy="88" r="5.5" fill="#7199D1" stroke="#111820" stroke-width="1.5" />
-            <rect x="466" y="14" width="134" height="22" rx="2" fill="#202B37" stroke="#7199D1" stroke-width="1" />
-            <text x="533" y="29" fill="#E8EDF2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" text-anchor="middle">Y220C · POS 220</text>
-          </g>
-
-          <!-- Axis scale ticks -->
-          <text x="30" y="160" fill="#788796" font-family="IBM Plex Mono, monospace" font-size="10">1</text>
-          <text x="243" y="160" fill="#788796" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">94</text>
-          <text x="698" y="160" fill="#788796" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">292</text>
-          <text x="774" y="160" fill="#788796" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">325</text>
-          <text x="930" y="160" fill="#788796" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="end">393</text>
-        </svg>
-
-        <div class="schematic-readout" aria-live="polite">
-          <span class="schematic-readout__info" data-schematic-info>
-            Select any domain segment or residue 220 marker to inspect sequence coordinates.
-          </span>
-          <span class="schematic-readout__coords" data-schematic-coords>
-            TP53 CANONICAL · 1–393 AA
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div class="workstation-stack">
-      <aside class="panel panel--elevated panel--blue-top" aria-label="Focal variant Y220C context">
-        <div class="panel__head">
-          <span class="panel__title">FOCAL VARIANT</span>
-          <span class="badge badge--blue">Residue 220</span>
-        </div>
-
-        <div class="focal-y220c">
-          <span class="focal-y220c__id">Y220C</span>
-          <span class="focal-y220c__hgvs">p.Tyr220Cys · c.659A&gt;G</span>
-        </div>
-
-        <p style="font-size: var(--text-sm);">
-          Replaces a buried tyrosine in the DNA-binding domain with cysteine, forming a druggable
-          surface crevice targeted by p53-Y220C reactivators including <strong>rezatapopt (PC14586)</strong>.
         </p>
+      </div>
 
-        <dl class="readout-list">
-          <div class="readout-list__row">
-            <dt>TransactivationClass</dt>
-            <dd>non-functional</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>StructureFunctionClass</dt>
-            <dd>non-functional</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>Structural Reference</dt>
-            <dd>PDB 9BR4 (PC-9859)</dd>
-          </div>
-        </dl>
-      </aside>
+      <div class="btn-row" style="margin-top: var(--space-6);">
+        <a class="btn btn-primary" href="{{ url_for('functional_analysis') }}">Run Functional Prediction</a>
+        <a class="btn btn-outline" href="{{ url_for('mutations') }}">Browse Mutations</a>
+      </div>
+    </div>
 
-      <aside class="panel panel--secondary" aria-label="Dataset provenance and development status">
-        <div class="panel__head">
-          <span class="panel__title">DATASET PROVENANCE</span>
-          <span class="badge badge--amber">Models Not Trained</span>
+    <aside class="surface-box" aria-label="Focal variant and dataset summary">
+      <h2 class="sub-title" style="margin-bottom: var(--space-3);">Research Baseline</h2>
+      <dl class="spec-list">
+        <div class="spec-list__row">
+          <dt>Focal variant</dt>
+          <dd>Y220C (c.659A&gt;G)</dd>
         </div>
+        <div class="spec-list__row">
+          <dt>Y220C transactivation</dt>
+          <dd>Non-functional</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Reactivator studied</dt>
+          <dd>Rezatapopt (PC14586)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Structural reference</dt>
+          <dd>PDB 9BR4 (PC-9859)</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>MutationView_r21.csv</dt>
+          <dd>24,253 rows · 81 cols</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>FunctionIshiokaDownload_r21.csv</dt>
+          <dd>2,314 variants</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>Unique labelled missense</dt>
+          <dd>2,308 variants · 391 positions</dd>
+        </div>
+        <div class="spec-list__row">
+          <dt>ML model status</dt>
+          <dd>
+            {% if metadata %}
+              RF trained (macro-F1 {{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }})
+            {% else %}
+              Not yet trained
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
 
-        <dl class="readout-list">
-          <div class="readout-list__row">
-            <dt>MutationView_r21.csv</dt>
-            <dd>24,253 rows · 81 cols</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>FunctionIshiokaDownload_r21.csv</dt>
-            <dd>2,314 variants</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>Unique Labelled Missense</dt>
-            <dd>2,308 variants</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>Residue Coverage</dt>
-            <dd>391 residue positions</dd>
-          </div>
-          <div class="readout-list__row">
-            <dt>ML Pipeline</dt>
-            <dd style="color: var(--accent-amber);">Not yet trained</dd>
-          </div>
-        </dl>
-      </aside>
+<section class="section" aria-labelledby="schematic-heading">
+  <div class="schematic-panel">
+    <div class="schematic-panel__head">
+      <h2 class="sub-title" id="schematic-heading">
+        Human TP53 Polypeptide Sequence Schematic (Residues 1–393)
+      </h2>
+      <span class="meta-line">Schematic diagram — not a 3D protein structure</span>
+    </div>
+
+    <svg
+      class="schematic-svg"
+      viewBox="0 0 960 170"
+      role="img"
+      aria-labelledby="schematic-svg-title schematic-svg-desc"
+    >
+      <title id="schematic-svg-title">Schematic of TP53 domains from residue 1 to 393 highlighting Y220C</title>
+      <desc id="schematic-svg-desc">
+        Linear domain schematic showing TAD (1-61), PRD (62-93), DNA-binding domain (94-292) with residue 220 (Y220C) highlighted, oligomerization domain (325-356), and C-terminal domain (364-393).
+      </desc>
+
+      <line x1="30" y1="88" x2="930" y2="88" stroke="#9EA7B3" stroke-width="2" />
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="Transactivation Domain (TAD1/2)"
+        data-domain-coords="Residues 1–61"
+        data-domain-note="N-terminal transcriptional activation region."
+      >
+        <rect x="30" y="72" width="138" height="32" rx="2" fill="#F3F1EC" stroke="#B6B1A6" stroke-width="1" />
+        <text x="99" y="92" fill="#1A222D" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">TAD (1–61)</text>
+      </g>
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="Proline-Rich Domain (PRD)"
+        data-domain-coords="Residues 62–93"
+        data-domain-note="Contains codon 72 polymorphism (unlabelled in MutationView TransactivationClass)."
+      >
+        <rect x="170" y="72" width="71" height="32" rx="2" fill="#FAF9F6" stroke="#B6B1A6" stroke-width="1" />
+        <text x="205.5" y="92" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">PRD</text>
+      </g>
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="DNA-Binding Domain (DBD)"
+        data-domain-coords="Residues 94–292"
+        data-domain-note="Core structured domain containing Y220C, V147L, and major missense variants."
+      >
+        <rect x="243" y="66" width="455" height="44" rx="2" fill="#EDF2F7" stroke="#2C5282" stroke-width="1.25" />
+        <text x="355" y="92" fill="#14213D" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500" text-anchor="middle">DNA-BINDING DOMAIN (94–292)</text>
+      </g>
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="Oligomerization Domain (OD)"
+        data-domain-coords="Residues 325–356"
+        data-domain-note="Tetramerization interface."
+      >
+        <rect x="774" y="72" width="71" height="32" rx="2" fill="#F3F1EC" stroke="#B6B1A6" stroke-width="1" />
+        <text x="809.5" y="92" fill="#1A222D" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">OD</text>
+      </g>
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="C-Terminal Regulatory Domain (CTD)"
+        data-domain-coords="Residues 364–393"
+        data-domain-note="Basic regulatory tail."
+      >
+        <rect x="863" y="72" width="67" height="32" rx="2" fill="#FAF9F6" stroke="#B6B1A6" stroke-width="1" />
+        <text x="896.5" y="92" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">CTD</text>
+      </g>
+
+      <line x1="193" y1="104" x2="193" y2="124" stroke="#9A4D26" stroke-width="1" stroke-dasharray="2 2" />
+      <text x="193" y="138" fill="#9A4D26" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">P72 (unlabelled)</text>
+
+      <line x1="365" y1="110" x2="365" y2="122" stroke="#687382" stroke-width="1" />
+      <text x="365" y="135" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">147</text>
+
+      <line x1="430" y1="110" x2="430" y2="122" stroke="#687382" stroke-width="1" />
+      <text x="430" y="135" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">175</text>
+
+      <line x1="597" y1="110" x2="597" y2="122" stroke="#687382" stroke-width="1" />
+      <text x="597" y="135" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">248</text>
+
+      <line x1="655" y1="110" x2="655" y2="122" stroke="#687382" stroke-width="1" />
+      <text x="655" y="135" fill="#485361" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">273</text>
+
+      <g
+        class="domain-btn"
+        tabindex="0"
+        role="button"
+        data-domain-btn
+        data-domain-title="Focal Residue 220 (p.Y220C)"
+        data-domain-coords="Residue 220 · DBD S7/S8 Pocket"
+        data-domain-note="Target cavity for p53-Y220C reactivators; MutationView TransactivationClass = Non-functional."
+      >
+        <line x1="533" y1="36" x2="533" y2="114" stroke="#2C5282" stroke-width="2" />
+        <circle cx="533" cy="88" r="5.5" fill="#2C5282" stroke="#FFFFFF" stroke-width="1.5" />
+        <rect x="466" y="14" width="134" height="22" rx="2" fill="#2C5282" />
+        <text x="533" y="29" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" text-anchor="middle">Y220C · POS 220</text>
+      </g>
+
+      <text x="30" y="159" fill="#687382" font-family="IBM Plex Mono, monospace" font-size="10">1</text>
+      <text x="243" y="159" fill="#687382" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">94</text>
+      <text x="698" y="159" fill="#687382" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">292</text>
+      <text x="774" y="159" fill="#687382" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">325</text>
+      <text x="930" y="159" fill="#687382" font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="end">393</text>
+    </svg>
+
+    <div class="schematic-readout" aria-live="polite">
+      <span class="schematic-readout__info" data-schematic-info>
+        Select a domain or residue 220 marker to view sequence coordinates.
+      </span>
+      <span class="schematic-readout__coords" data-schematic-coords>
+        TP53 · 1–393 AA
+      </span>
     </div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="modules-heading">
-  <span class="section-label">CONNECTED WORKSTATION MODULES</span>
-  <h2 class="section-title" id="modules-heading" style="margin-bottom: var(--space-4);">
-    Investigation Modules
-  </h2>
+<section class="section" aria-labelledby="modules-heading">
+  <h2 class="section-title" id="modules-heading">Application Modules</h2>
 
-  <div class="module-ledger">
-    <article class="module-row">
-      <div class="module-row__num">02</div>
-      <h3 class="module-row__title">Mutation Explorer</h3>
-      <p class="module-row__desc">
-        Canonical missense search, parsed residue coordinates, BLOSUM62, Grantham distance, and
-        physicochemical property deltas.
-      </p>
-      <div class="module-row__meta">
-        <span class="badge badge--amber">Preprocessing Pending</span>
-        <a href="{{ url_for('mutations') }}">Open →</a>
-      </div>
-    </article>
-
-    <article class="module-row">
-      <div class="module-row__num">03</div>
-      <h3 class="module-row__title">Functional Analysis</h3>
-      <p class="module-row__desc">
-        Audited 4-class <code>TransactivationClass</code> distribution across 391 residue positions
-        and planned <code>StratifiedGroupKFold</code> baselines.
-      </p>
-      <div class="module-row__meta">
-        <span class="badge badge--amber">Models Not Trained</span>
-        <a href="{{ url_for('functional_analysis') }}">Open →</a>
-      </div>
-    </article>
-
-    <article class="module-row">
-      <div class="module-row__num">04</div>
-      <h3 class="module-row__title">Structure Viewer</h3>
-      <p class="module-row__desc">
-        Reserved 3D structural bay for p53 Y220C coordinates (PDB <code>9BR4</code>, co-crystallized
-        with PC-9859) parsed with Biopython.
-      </p>
-      <div class="module-row__meta">
-        <span class="badge badge--amber">Viewer Pending</span>
-        <a href="{{ url_for('structure') }}">Open →</a>
-      </div>
-    </article>
-
-    <article class="module-row">
-      <div class="module-row__num">05</div>
-      <h3 class="module-row__title">Evidence Archive</h3>
-      <p class="module-row__desc">
-        Literature archive anchored on de la Cruz et al. (2026), separating established findings
-        from preclinical observations, hypotheses, and unknowns.
-      </p>
-      <div class="module-row__meta">
-        <span class="badge badge--amber">Curation Pending</span>
-        <a href="{{ url_for('evidence') }}">Open →</a>
-      </div>
-    </article>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Module</th>
+          <th>Research Scope</th>
+          <th>Current Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="{{ url_for('mutations') }}">Mutation Explorer</a></td>
+          <td>Search 7,458 canonical missense variants parsed from <code>AAchange</code> with BLOSUM62, Grantham distance, and physicochemical deltas.</td>
+          <td class="mono">Active</td>
+        </tr>
+        <tr>
+          <td><a href="{{ url_for('functional_analysis') }}">Functional Analysis</a></td>
+          <td>Predict general <code>TransactivationClass</code> from sequence/physicochemical features and inspect 5-fold <code>StratifiedGroupKFold</code> validation results.</td>
+          <td class="mono">Active</td>
+        </tr>
+        <tr>
+          <td><a href="{{ url_for('structure') }}">Structure Viewer</a></td>
+          <td>PDB <code>9BR4</code> (p53 Y220C with PC-9859) structural coordinate bay via Biopython.</td>
+          <td class="mono">3D viewer pending</td>
+        </tr>
+        <tr>
+          <td><a href="{{ url_for('evidence') }}">Evidence Archive</a></td>
+          <td>de la Cruz et al. (2026) epistemic taxonomy and documented <code>Y220C</code> / <code>V147L</code> secondary alteration case study.</td>
+          <td class="mono">V147L case study active</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section class="band" aria-labelledby="boundaries-heading">
-  <span class="section-label">SCIENTIFIC ACCURACY GUARDRAILS</span>
-  <h2 class="section-title" id="boundaries-heading" style="margin-bottom: var(--space-4);">
-    Core Interpretive Boundaries
-  </h2>
+<section class="section" aria-labelledby="boundaries-heading">
+  <h2 class="section-title" id="boundaries-heading">Scientific Boundaries</h2>
 
-  <div class="boundary-grid">
-    <div>
-      <div class="boundary-item__code">BOUNDARY 01</div>
-      <h3 class="boundary-item__title">General p53 function is not drug resistance</h3>
+  <div class="boundaries-list">
+    <div class="boundary-entry">
+      <h3 class="boundary-entry__title">General p53 function is not drug resistance</h3>
       <p>
-        Yeast transactivation loss in the NCI TP53 Database reflects baseline p53 activity, not
-        drug-specific resistance to rezatapopt (PC14586).
+        Yeast transactivation loss in the NCI TP53 Database measures baseline p53 activity, not
+        resistance to rezatapopt (PC14586).
       </p>
     </div>
 
-    <div>
-      <div class="boundary-item__code">BOUNDARY 02</div>
-      <h3 class="boundary-item__title">Laboratory association is not clinical proof</h3>
+    <div class="boundary-entry">
+      <h3 class="boundary-entry__title">Laboratory association is not clinical proof</h3>
       <p>
-        Secondary alterations detected in cellular or preclinical resistance models are not
-        automatically established as drivers of clinical resistance.
+        Secondary alterations identified in cellular selection models are not automatically proven
+        to cause clinical resistance in patients.
       </p>
     </div>
 
-    <div>
-      <div class="boundary-item__code">BOUNDARY 03</div>
-      <h3 class="boundary-item__title">Structural proximity is not proof of altered binding</h3>
+    <div class="boundary-entry">
+      <h3 class="boundary-entry__title">Structural proximity is not proof of altered binding</h3>
       <p>
-        Proximity of a substituted residue to the Y220C pocket remains a hypothesis unless directly
-        demonstrated by experimental binding assays.
+        Proximity to the Y220C pocket remains a hypothesis unless directly supported by
+        experimental binding evidence.
       </p>
     </div>
 
-    <div>
-      <div class="boundary-item__code">BOUNDARY 04</div>
-      <h3 class="boundary-item__title">PDB 9BR4 contains PC-9859, not clinical rezatapopt</h3>
+    <div class="boundary-entry">
+      <h3 class="boundary-entry__title">PDB 9BR4 contains PC-9859, not clinical rezatapopt</h3>
       <p>
-        PDB <code>9BR4</code> captures p53 Y220C bound to PC-9859, which is not identical to
-        clinical rezatapopt (PC14586) and alone cannot prove resistance.
+        PDB <code>9BR4</code> represents p53 Y220C bound to PC-9859, which differs from clinical
+        rezatapopt and alone does not prove a resistance mechanism.
       </p>
     </div>
   </div>
