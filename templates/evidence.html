@@ -1,62 +1,79 @@
 {% extends "base.html" %}
 
-{% block title %}FIELDNOTES — Evidence &amp; Literature{% endblock %}
+{% block title %}FIELDNOTES — Evidence Archive | Evidence &amp; Literature{% endblock %}
 
 {% block content %}
-<section class="page-intro">
-  <div class="container">
-    <div class="page-intro__top">
-      <span class="eyebrow">Module 04 · Curated Scientific Evidence</span>
-      <span class="tag tag--dev">Development State · Evidence Curation Pending</span>
+<header class="module-header">
+  <div>
+    <span class="section-label">MODULE 05 · CURATED EVIDENCE &amp; LITERATURE ARCHIVE</span>
+    <h1 class="page-title">Evidence Archive</h1>
+  </div>
+  <span class="badge badge--amber">Development State · Evidence Curation Pending</span>
+</header>
+
+<section class="band">
+  <div class="panel panel--blue-top">
+    <div class="panel__head">
+      <span class="panel__title">PRIMARY LITERATURE CONTEXT</span>
+      <span class="badge badge--blue">Anchor Citation</span>
     </div>
-    <h1 class="page-intro__title">Evidence &amp; Literature</h1>
-    <p class="lead">
-      Planned evidence ledger organizing published findings on acquired on-target alterations and
-      p53-Y220C reactivator resistance into explicit epistemic categories.
+    <p style="color: var(--text-primary); font-size: var(--text-lg); margin-bottom: var(--space-2);">
+      de la Cruz et al. (2026), <em>“Acquired On-Target Alterations Drive Clinical Resistance to p53-Y220C Reactivators”</em>,
+      <strong>Cancer Discovery</strong>, 16:677–685.
+    </p>
+    <p>
+      In Phase 5, variant-level notes from this study will be archived under the four epistemic
+      categories below without inventing additional citations or experimental claims.
     </p>
   </div>
 </section>
 
-<section class="section">
-  <div class="container grid-editorial">
-    <div>
-      <span class="eyebrow">Primary Literature Anchor</span>
-      <h3>de la Cruz et al. (2026)</h3>
-      <p class="prose">
-        <em>“Acquired On-Target Alterations Drive Clinical Resistance to p53-Y220C Reactivators.”</em>
-        <br>
-        <strong>Cancer Discovery</strong>, 16:677–685.
-      </p>
-      <p class="prose">
-        In Phase 5, variant-level evidence extracted from primary literature will be cataloged here
-        without extrapolating beyond what is experimentally or clinically demonstrated.
-      </p>
-    </div>
+<section class="band">
+  <span class="section-label">EPISTEMIC EVIDENCE TAXONOMY</span>
+  <h2 class="section-title" style="margin-bottom: var(--space-4);">
+    Four Evidence Categories
+  </h2>
 
-    <aside class="specimen-panel">
-      <div class="specimen-panel__header">
-        <span class="specimen-panel__title">Planned Evidence Taxonomy</span>
-        <span class="tag tag--sage">4 Epistemic Tiers</span>
-      </div>
-      <dl class="spec-list">
-        <div class="spec-list__row">
-          <dt>Tier 1</dt>
-          <dd>Established Clinical / Experimental Finding</dd>
-        </div>
-        <div class="spec-list__row">
-          <dt>Tier 2</dt>
-          <dd>Preclinical / Laboratory Model Observation</dd>
-        </div>
-        <div class="spec-list__row">
-          <dt>Tier 3</dt>
-          <dd>Mechanistic Hypothesis</dd>
-        </div>
-        <div class="spec-list__row">
-          <dt>Tier 4</dt>
-          <dd>Unknown / Open Question</dd>
-        </div>
-      </dl>
-    </aside>
+  <div class="tier-grid">
+    <article class="tier-folio tier-folio--blue">
+      <div class="tier-folio__num">01 · CATEGORY</div>
+      <h3 class="tier-folio__title">Established clinical / experimental finding</h3>
+      <p>
+        Findings directly demonstrated by reported clinical progression samples or validated
+        biochemical and cellular assays in primary literature.
+      </p>
+      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
+    </article>
+
+    <article class="tier-folio">
+      <div class="tier-folio__num">02 · CATEGORY</div>
+      <h3 class="tier-folio__title">Preclinical / laboratory observation</h3>
+      <p>
+        Alterations observed in laboratory selection or cell-based sensitivity screens that are
+        not yet proven as drivers of clinical resistance.
+      </p>
+      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
+    </article>
+
+    <article class="tier-folio tier-folio--amber">
+      <div class="tier-folio__num">03 · CATEGORY</div>
+      <h3 class="tier-folio__title">Mechanistic hypothesis</h3>
+      <p>
+        Proposed structural or binding-pocket mechanisms (including cavity-adjacent substitutions)
+        awaiting direct experimental validation.
+      </p>
+      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
+    </article>
+
+    <article class="tier-folio tier-folio--amber">
+      <div class="tier-folio__num">04 · CATEGORY</div>
+      <h3 class="tier-folio__title">Unknown / open question</h3>
+      <p>
+        Unresolved clinical prevalence, variant-specific drug-binding effects, or epistatic
+        interactions explicitly recorded as unknown.
+      </p>
+      <span class="badge badge--amber">Entries pending Phase 5 curation</span>
+    </article>
   </div>
 </section>
 {% endblock %}

@@ -3,111 +3,129 @@
 {% block title %}FIELDNOTES — Mutation Explorer{% endblock %}
 
 {% block content %}
-<section class="page-intro">
-  <div class="container">
-    <div class="page-intro__top">
-      <span class="eyebrow">Module 01 · Sequence &amp; Physicochemical Features</span>
-      <span class="tag tag--dev">Development State · Preprocessing Pending</span>
-    </div>
-    <h1 class="page-intro__title">Mutation Explorer</h1>
-    <p class="lead">
-      Planned interface for querying TP53 single-residue missense variants and inspecting
-      independently derived amino-acid, positional, and physicochemical descriptors.
-    </p>
+<header class="module-header">
+  <div>
+    <span class="section-label">MODULE 02 · VARIANT INVESTIGATION WORKBENCH</span>
+    <h1 class="page-title">Mutation Explorer</h1>
   </div>
-</section>
+  <span class="badge badge--amber">Development State · Preprocessing Pending</span>
+</header>
 
-<section class="section">
-  <div class="container grid-editorial">
-    <div>
-      <div class="specimen-panel">
-        <div class="specimen-panel__header">
-          <span class="specimen-panel__title">Planned Query Interface</span>
-          <span class="tag tag--dev">Awaiting Phase 2 Pipeline</span>
+<section class="band grid-split">
+  <div class="panel panel--blue-top">
+    <div class="panel__head">
+      <span class="panel__title">VARIANT QUERY CONSOLE</span>
+      <span class="badge badge--amber">Controls Inactive</span>
+    </div>
+
+    <form class="field-stack" onsubmit="return false;" aria-label="Disabled variant investigation controls">
+      <div class="field-pair">
+        <div class="field">
+          <label class="field__label" for="aa-search">Mutation Search (AAchange)</label>
+          <input
+            id="aa-search"
+            class="input input--mono"
+            type="text"
+            placeholder="e.g. Y220C, R248W, S241P"
+            disabled
+          >
         </div>
 
-        <form class="form-grid" onsubmit="return false;" aria-label="Planned mutation query controls">
-          <div class="field">
-            <label class="field__label" for="variant-input">Variant (AAchange)</label>
-            <input
-              id="variant-input"
-              class="input input--mono"
-              type="text"
-              placeholder="e.g. Y220C, R248W"
-              disabled
-            >
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="domain-select">TP53 Protein Domain</label>
-            <select id="domain-select" class="select" disabled>
-              <option>All canonical domains (Phase 2)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <button class="btn btn-primary" type="button" disabled aria-disabled="true">
-              Inspect Variant
-            </button>
-          </div>
-        </form>
+        <div class="field">
+          <label class="field__label" for="aa-sub">Amino-Acid Substitution</label>
+          <input
+            id="aa-sub"
+            class="input input--mono"
+            type="text"
+            placeholder="WT → Mutant (20 canonical AA)"
+            disabled
+          >
+        </div>
       </div>
-    </div>
 
-    <aside class="epistemic-note">
-      <div class="epistemic-note__title">Why Controls Are Disabled</div>
-      <p>
-        Dataset preprocessing and feature engineering have not been implemented yet. No placeholder
-        variant scores or synthetic predictions are displayed here.
-      </p>
-      <p>
-        Once approved, this module will parse <code>AAchange</code> strictly across the 20 canonical
-        amino acids (<code>ACDEFGHIKLMNPQRSTVWY</code>) to exclude 688 nonsense <code>X</code> entries
-        identified during the Phase 1 audit.
-      </p>
-    </aside>
+      <div class="field-pair">
+        <div class="field">
+          <label class="field__label" for="res-pos">Residue Position (1–393)</label>
+          <input
+            id="res-pos"
+            class="input input--mono"
+            type="text"
+            placeholder="Parsed from AAchange"
+            disabled
+          >
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="protein-domain">Protein Domain</label>
+          <select id="protein-domain" class="select" disabled>
+            <option>All TP53 domains (Phase 2)</option>
+            <option>TAD1/2 (1–61)</option>
+            <option>PRD (62–93)</option>
+            <option>DBD (94–292)</option>
+            <option>OD (325–356)</option>
+            <option>CTD (364–393)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" disabled>Compute Descriptors</button>
+        <button class="btn btn-outline" type="button" disabled>Reset Query</button>
+      </div>
+    </form>
   </div>
+
+  <aside class="callout">
+    <div class="callout__title">DEVELOPMENT STATE NOTICE</div>
+    <p>
+      Phase 2 preprocessing and feature extraction have not been implemented yet. Controls remain
+      intentionally disabled so this interface never fabricates variant annotations or scores.
+    </p>
+    <p>
+      Once implemented, filtering will restrict <code>AAchange</code> strictly to the 20 canonical
+      amino acids (<code>ACDEFGHIKLMNPQRSTVWY</code>) to exclude the 688 nonsense <code>X</code>
+      rows identified in the Phase 1 audit.
+    </p>
+  </aside>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <span class="eyebrow">Planned Feature Specification</span>
-      <h2>Independently Derived Inputs</h2>
-    </div>
+<section class="band">
+  <span class="section-label">PLANNED FEATURE SPECIFICATION</span>
+  <h2 class="section-title" style="margin-bottom: var(--space-4);">
+    BLOSUM62, Grantham &amp; Physicochemical Descriptors
+  </h2>
 
-    <div class="table-wrap">
-      <table class="ledger-table">
-        <thead>
-          <tr>
-            <th>Feature Group</th>
-            <th>Planned Variables</th>
-            <th>Source / Derivation</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Identity &amp; Position</td>
-            <td><code>wt_aa</code>, <code>mut_aa</code>, <code>position</code>, protein domain</td>
-            <td>Parsed directly from <code>AAchange</code> (not raw <code>Codon_number</code>)</td>
-            <td><span class="tag tag--dev">Planned</span></td>
-          </tr>
-          <tr>
-            <td>Evolutionary Substitution</td>
-            <td>BLOSUM62 score, Grantham distance</td>
-            <td>Deterministic matrices (Biopython / standard lookup)</td>
-            <td><span class="tag tag--dev">Planned</span></td>
-          </tr>
-          <tr>
-            <td>Physicochemical Deltas</td>
-            <td>Molecular weight, hydrophobicity, polarity, side-chain volume, charge</td>
-            <td>Derived solely from wild-type vs. mutant residue constants</td>
-            <td><span class="tag tag--dev">Planned</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Descriptor Group</th>
+          <th>Variables</th>
+          <th>Derivation Rule</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sequence &amp; Coordinate</td>
+          <td><code>wt_aa</code>, <code>mut_aa</code>, <code>position</code>, <code>domain</code></td>
+          <td>Parsed from <code>AAchange</code> (avoids 47 boundary shifts in raw <code>Codon_number</code>)</td>
+          <td><span class="badge badge--amber">Pending</span></td>
+        </tr>
+        <tr>
+          <td>Substitution Matrices</td>
+          <td><code>blosum62</code>, <code>grantham_distance</code></td>
+          <td>Deterministic lookup from wild-type to replacement amino acid</td>
+          <td><span class="badge badge--amber">Pending</span></td>
+        </tr>
+        <tr>
+          <td>Physicochemical Changes</td>
+          <td>Molecular weight, hydrophobicity, polarity, side-chain volume, net charge</td>
+          <td>Signed and absolute deltas computed solely from residue physicochemical constants</td>
+          <td><span class="badge badge--amber">Pending</span></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </section>
 {% endblock %}

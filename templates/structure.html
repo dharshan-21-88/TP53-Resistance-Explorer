@@ -3,62 +3,72 @@
 {% block title %}FIELDNOTES — Structure Viewer{% endblock %}
 
 {% block content %}
-<section class="page-intro">
-  <div class="container">
-    <div class="page-intro__top">
-      <span class="eyebrow">Module 03 · Structural Context</span>
-      <span class="tag tag--dev">Development State · Viewer Integration Pending</span>
-    </div>
-    <h1 class="page-intro__title">Structure Viewer</h1>
-    <p class="lead">
-      Planned structural exploration module mapping TP53 Y220C and secondary alterations onto
-      experimental crystal coordinates using Biopython.
-    </p>
+<header class="module-header">
+  <div>
+    <span class="section-label">MODULE 04 · 3D STRUCTURAL CONTEXT WORKSPACE</span>
+    <h1 class="page-title">Structure Viewer</h1>
   </div>
-</section>
+  <span class="badge badge--amber">Development State · Viewer Integration Pending</span>
+</header>
 
-<section class="section">
-  <div class="container grid-editorial">
-    <div class="specimen-panel">
-      <div class="specimen-panel__header">
-        <span class="specimen-panel__title">Reference Structure Specification</span>
-        <span class="tag">PDB 9BR4</span>
+<section class="band grid-viewer">
+  <div class="workstation-stack">
+    <aside class="panel panel--blue-top">
+      <div class="panel__head">
+        <span class="panel__title">REFERENCE STRUCTURE</span>
+        <span class="badge badge--blue">PDB 9BR4</span>
       </div>
-      <dl class="spec-list">
-        <div class="spec-list__row">
-          <dt>PDB Identifier</dt>
-          <dd>9BR4 (planned reference)</dd>
+      <dl class="readout-list">
+        <div class="readout-list__row">
+          <dt>PDB Entry</dt>
+          <dd>9BR4</dd>
         </div>
-        <div class="spec-list__row">
-          <dt>Protein State</dt>
+        <div class="readout-list__row">
+          <dt>Protein Domain</dt>
           <dd>p53 Y220C DNA-binding domain</dd>
         </div>
-        <div class="spec-list__row">
+        <div class="readout-list__row">
           <dt>Co-crystallized Ligand</dt>
           <dd>PC-9859</dd>
         </div>
-        <div class="spec-list__row">
+        <div class="readout-list__row">
           <dt>Parser Planned</dt>
           <dd>Biopython (Bio.PDB)</dd>
         </div>
-        <div class="spec-list__row">
-          <dt>3D Canvas Status</dt>
-          <dd>Not yet connected</dd>
-        </div>
       </dl>
-    </div>
+    </aside>
 
-    <aside class="epistemic-note">
-      <div class="epistemic-note__title">Mandatory Structural Caveats</div>
+    <aside class="callout">
+      <div class="callout__title">STRUCTURAL CAVEATS</div>
       <p>
-        PDB <code>9BR4</code> captures p53 Y220C in complex with <strong>PC-9859</strong>, which
-        is not identical to clinical rezatapopt (PC14586).
+        PDB <code>9BR4</code> contains p53 Y220C bound to <strong>PC-9859</strong>, which is not
+        identical to clinical <strong>rezatapopt (PC14586)</strong>.
       </p>
       <p>
-        Measured residue-to-ligand proximity provides spatial context only. Proximity alone does not
-        prove altered drug binding or clinical resistance.
+        Spatial proximity to the ligand pocket does not prove altered drug binding or a resistance
+        mechanism.
       </p>
     </aside>
+  </div>
+
+  <div class="viewport-bay" role="region" aria-label="Reserved 3D molecular viewport bay">
+    <div class="viewport-bay__bar">
+      <span>TARGET: PDB 9BR4 · p53 Y220C + PC-9859</span>
+      <span>PARSER: BIO.PDB (NOT MOUNTED)</span>
+    </div>
+
+    <div class="viewport-bay__center">
+      <div class="viewport-bay__status">3D VIEWER INTEGRATION PENDING</div>
+      <p class="prose" style="margin: 0 auto;">
+        Dedicated viewing bay reserved for genuine structural coordinates from PDB <code>9BR4</code>
+        in Phase 4. No synthetic protein diagram is rendered here.
+      </p>
+    </div>
+
+    <div class="viewport-bay__bar">
+      <span>RESIDUE SELECTION: INACTIVE</span>
+      <span>DISTANCE CALCULATIONS: PENDING PHASE 4</span>
+    </div>
   </div>
 </section>
 {% endblock %}

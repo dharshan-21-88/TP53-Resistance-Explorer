@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}FIELDNOTES — An exploratory TP53 mutation research platform{% endblock %}</title>
-  <meta name="description" content="FIELDNOTES: An exploratory computational biology platform studying TP53 missense function, Y220C secondary alterations, and rezatapopt resistance evidence.">
+  <title>{% block title %}FIELDNOTES — TP53 Research Workstation{% endblock %}</title>
+  <meta name="description" content="FIELDNOTES: An exploratory computational biology workstation studying TP53 missense function, Y220C secondary alterations, and p53-Y220C reactivator evidence.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
@@ -17,24 +17,22 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
 
-  <div class="site-shell">
-    <div class="scope-strip" role="note" aria-label="Research scope disclaimer">
-      <div class="container scope-strip__inner">
-        <span>Research-support platform only — not a clinical diagnostic tool or validated drug-resistance predictor.</span>
-        <span class="scope-strip__locus">LOCUS TP53 · 17p13.1 · Y220C FOCUS</span>
+  <div class="workstation-shell">
+    <div class="status-strip" role="note" aria-label="Workstation telemetry">
+      <div class="container status-strip__inner">
+        <span>LOCUS TP53 · 17p13.1 · 393 AA · CORPUS NCI r21 (AUDITED) · MODELS NOT TRAINED</span>
+        <span class="status-strip__caution">RESEARCH INSTRUMENT ONLY · NOT FOR CLINICAL DIAGNOSIS</span>
       </div>
     </div>
 
-    <header class="site-header">
-      <div class="container site-header__inner">
+    <header class="topbar">
+      <div class="container topbar__inner">
         <a class="brand" href="{{ url_for('index') }}">
-          <span class="brand__title-row">
-            <span class="brand__name">FIELDNOTES</span>
-            <span class="brand__code">TP53 · r21</span>
-          </span>
-          <span class="brand__tagline">An exploratory TP53 mutation research platform.</span>
+          <span class="brand__name">FIELDNOTES</span>
+          <span class="brand__sep" aria-hidden="true"></span>
+          <span class="brand__locus">TP53 / Y220C</span>
         </a>
 
         <button
@@ -42,73 +40,80 @@
           type="button"
           data-nav-toggle
           aria-expanded="false"
-          aria-controls="primary-navigation"
+          aria-controls="workstation-topnav"
         >
           Menu
         </button>
 
-        <nav class="primary-nav" id="primary-navigation" data-primary-nav aria-label="Primary navigation">
-          <ul class="primary-nav__list">
+        <nav class="topnav" id="workstation-topnav" data-topnav aria-label="Primary navigation">
+          <ul class="topnav__list">
             <li>
               <a
-                class="primary-nav__link {% if active_page == 'overview' %}is-active{% endif %}"
+                class="topnav__link {% if active_page == 'overview' %}is-active{% endif %}"
                 href="{{ url_for('index') }}"
                 {% if active_page == 'overview' %}aria-current="page"{% endif %}
-              >Overview</a>
+              >
+                <span class="topnav__code">01</span>
+                <span>Overview</span>
+              </a>
             </li>
             <li>
               <a
-                class="primary-nav__link {% if active_page == 'mutations' %}is-active{% endif %}"
+                class="topnav__link {% if active_page == 'mutations' %}is-active{% endif %}"
                 href="{{ url_for('mutations') }}"
                 {% if active_page == 'mutations' %}aria-current="page"{% endif %}
-              >Mutation Explorer</a>
+              >
+                <span class="topnav__code">02</span>
+                <span>Mutation Explorer</span>
+              </a>
             </li>
             <li>
               <a
-                class="primary-nav__link {% if active_page == 'functional_analysis' %}is-active{% endif %}"
+                class="topnav__link {% if active_page == 'functional_analysis' %}is-active{% endif %}"
                 href="{{ url_for('functional_analysis') }}"
                 {% if active_page == 'functional_analysis' %}aria-current="page"{% endif %}
-              >Functional Analysis</a>
+              >
+                <span class="topnav__code">03</span>
+                <span>Functional Analysis</span>
+              </a>
             </li>
             <li>
               <a
-                class="primary-nav__link {% if active_page == 'structure' %}is-active{% endif %}"
+                class="topnav__link {% if active_page == 'structure' %}is-active{% endif %}"
                 href="{{ url_for('structure') }}"
                 {% if active_page == 'structure' %}aria-current="page"{% endif %}
-              >Structure Viewer</a>
+              >
+                <span class="topnav__code">04</span>
+                <span>Structure Viewer</span>
+              </a>
             </li>
             <li>
               <a
-                class="primary-nav__link {% if active_page == 'evidence' %}is-active{% endif %}"
+                class="topnav__link {% if active_page == 'evidence' %}is-active{% endif %}"
                 href="{{ url_for('evidence') }}"
                 {% if active_page == 'evidence' %}aria-current="page"{% endif %}
-              >Evidence &amp; Literature</a>
+              >
+                <span class="topnav__code">05</span>
+                <span>Evidence Archive</span>
+              </a>
             </li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main id="main-content" class="site-main">
-      {% block content %}{% endblock %}
+    <main id="main-content" class="workspace-main">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <div>
-          <div class="site-footer__brand">FIELDNOTES</div>
-          <p class="site-footer__meta">
-            Evidence-Integrated TP53 Y220C Secondary Variant Analysis and Structural Visualization System.
-            Academic research prototype built for scientific transparency. Not for clinical decision-making.
-          </p>
-        </div>
-        <div class="site-footer__links">
-          <a href="{{ url_for('index') }}">Overview</a>
-          <a href="{{ url_for('mutations') }}">Mutations</a>
-          <a href="{{ url_for('functional_analysis') }}">Analysis</a>
-          <a href="{{ url_for('structure') }}">Structure</a>
-          <a href="{{ url_for('evidence') }}">Evidence</a>
-          <a href="{{ url_for('api_status') }}">Status JSON</a>
+    <footer class="workstation-footer">
+      <div class="container workstation-footer__inner">
+        <span>FIELDNOTES · Exploratory TP53 Y220C Secondary Variant Analysis and Structural Visualization System</span>
+        <div class="workstation-footer__links">
+          <a href="{{ url_for('structure') }}">PDB 9BR4 Bay</a>
+          <a href="{{ url_for('api_status') }}">/api/status</a>
         </div>
       </div>
     </footer>

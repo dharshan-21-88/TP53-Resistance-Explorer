@@ -3,96 +3,139 @@
 {% block title %}FIELDNOTES — Functional Analysis{% endblock %}
 
 {% block content %}
-<section class="page-intro">
-  <div class="container">
-    <div class="page-intro__top">
-      <span class="eyebrow">Module 02 · General TP53 Classification Experiment</span>
-      <span class="tag tag--dev">Development State · Models Not Trained</span>
-    </div>
-    <h1 class="page-intro__title">Functional Analysis</h1>
-    <p class="lead">
-      Evaluation workspace for testing whether independently derived sequence and physicochemical
-      features predict <code>TransactivationClass</code> on previously unseen residue positions.
-    </p>
+<header class="module-header">
+  <div>
+    <span class="section-label">MODULE 03 · GENERAL TP53 CLASSIFICATION EXPERIMENT</span>
+    <h1 class="page-title">Functional Analysis</h1>
   </div>
-</section>
+  <span class="badge badge--amber">Development State · Models Not Trained</span>
+</header>
 
-<section class="section">
-  <div class="container grid-editorial">
-    <div>
-      <span class="eyebrow">Audited Label Counts · MutationView_r21.csv</span>
-      <h3>Unique Labeled Canonical Missense Variants</h3>
-      <p class="prose">
-        Counts below come directly from the Phase 1 read-only audit after deduplicating multiple
-        nucleotide changes to <strong>2,308 unique missense variants</strong> across
-        <strong>391 residue positions</strong> (codons 2–393, excluding unlabeled codon 72).
-      </p>
+<section class="band grid-split">
+  <div>
+    <span class="section-label">1 · OBSERVED DATASET DISTRIBUTION (PHASE 1 AUDIT)</span>
+    <h2 class="section-title">Audited TransactivationClass Corpus</h2>
+    <p class="prose" style="margin-top: var(--space-2);">
+      Deduplicating synonymous nucleotide entries in <code>MutationView_r21.csv</code> yields
+      <strong>2,308 unique labelled missense variants</strong> across
+      <strong>391 residue positions</strong> (positions 2–393, excluding unlabelled codon 72).
+      All four classes are preserved separately.
+    </p>
 
-      <div class="table-wrap">
-        <table class="ledger-table">
-          <thead>
-            <tr>
-              <th>TransactivationClass</th>
-              <th class="num">Unique Variants</th>
-              <th class="num">Share</th>
-              <th class="num">Unique Codons</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>functional</code></td>
-              <td class="num">1,148</td>
-              <td class="num">49.74%</td>
-              <td class="num">309</td>
-            </tr>
-            <tr>
-              <td><code>partially functional</code></td>
-              <td class="num">582</td>
-              <td class="num">25.22%</td>
-              <td class="num">248</td>
-            </tr>
-            <tr>
-              <td><code>non-functional</code></td>
-              <td class="num">493</td>
-              <td class="num">21.36%</td>
-              <td class="num">168</td>
-            </tr>
-            <tr>
-              <td><code>supertrans</code></td>
-              <td class="num">85</td>
-              <td class="num">3.68%</td>
-              <td class="num">49</td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="dist-bars" role="region" aria-label="Observed TransactivationClass distribution">
+      <div class="dist-bar-row">
+        <span class="dist-bar-row__label">Functional</span>
+        <div class="dist-bar-track"><div class="dist-bar-fill" style="width: 49.74%;"></div></div>
+        <span class="dist-bar-row__stat">1,148 · 49.74%</span>
+      </div>
+      <div class="dist-bar-row">
+        <span class="dist-bar-row__label">Partially functional</span>
+        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--partial" style="width: 25.22%;"></div></div>
+        <span class="dist-bar-row__stat">582 · 25.22%</span>
+      </div>
+      <div class="dist-bar-row">
+        <span class="dist-bar-row__label">Non-functional</span>
+        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--nonfunc" style="width: 21.36%;"></div></div>
+        <span class="dist-bar-row__stat">493 · 21.36%</span>
+      </div>
+      <div class="dist-bar-row">
+        <span class="dist-bar-row__label">Supertrans</span>
+        <div class="dist-bar-track"><div class="dist-bar-fill dist-bar-fill--super" style="width: 3.68%;"></div></div>
+        <span class="dist-bar-row__stat">85 · 3.68%</span>
       </div>
     </div>
 
-    <aside class="specimen-panel">
-      <div class="specimen-panel__header">
-        <span class="specimen-panel__title">Experiment Readiness</span>
-        <span class="tag tag--dev">0 Models Trained</span>
+    <div class="table-wrap" style="margin-top: var(--space-5);">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th class="num">Variants</th>
+            <th class="num">Share</th>
+            <th class="num">Residue Positions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Functional</td>
+            <td class="num">1,148</td>
+            <td class="num">49.74%</td>
+            <td class="num">309</td>
+          </tr>
+          <tr>
+            <td>Partially functional</td>
+            <td class="num">582</td>
+            <td class="num">25.22%</td>
+            <td class="num">248</td>
+          </tr>
+          <tr>
+            <td>Non-functional</td>
+            <td class="num">493</td>
+            <td class="num">21.36%</td>
+            <td class="num">168</td>
+          </tr>
+          <tr>
+            <td>Supertrans</td>
+            <td class="num">85</td>
+            <td class="num">3.68%</td>
+            <td class="num">49</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="workstation-stack">
+    <aside class="panel panel--blue-top">
+      <div class="panel__head">
+        <span class="panel__title">2 · PLANNED MODELLING METHODOLOGY</span>
+        <span class="badge badge--blue">Residue-Grouped CV</span>
       </div>
-      <dl class="spec-list">
-        <div class="spec-list__row">
+      <dl class="readout-list">
+        <div class="readout-list__row">
           <dt>Validation Scheme</dt>
-          <dd>StratifiedGroupKFold (5 folds)</dd>
+          <dd>StratifiedGroupKFold (5-fold)</dd>
         </div>
-        <div class="spec-list__row">
+        <div class="readout-list__row">
           <dt>Group Key</dt>
           <dd>Parsed residue position</dd>
         </div>
-        <div class="spec-list__row">
-          <dt>Candidate Models</dt>
+        <div class="readout-list__row">
+          <dt>Models Planned</dt>
           <dd>Logistic Regression · Random Forest</dd>
         </div>
-        <div class="spec-list__row">
-          <dt>Planned Metrics</dt>
-          <dd>Macro-F1 · Balanced Acc · CM</dd>
+        <div class="readout-list__row">
+          <dt>Leakage Exclusions</dt>
+          <dd>Assay columns &amp; external predictors</dd>
         </div>
-        <div class="spec-list__row">
-          <dt>Reported Results</dt>
-          <dd>Pending Phase 3 training</dd>
+      </dl>
+    </aside>
+
+    <aside class="panel panel--secondary panel--amber-top">
+      <div class="panel__head">
+        <span class="panel__title">3 · MODEL EVALUATION RESULTS</span>
+        <span class="badge badge--amber">Results Do Not Exist Yet</span>
+      </div>
+      <p style="font-size: var(--text-sm);">
+        No model has been trained yet. Evaluation metrics will appear here only after Phase 3
+        training completes on held-out residue positions.
+      </p>
+      <dl class="readout-list">
+        <div class="readout-list__row">
+          <dt>Macro-F1</dt>
+          <dd>Not yet computed</dd>
+        </div>
+        <div class="readout-list__row">
+          <dt>Balanced Accuracy</dt>
+          <dd>Not yet computed</dd>
+        </div>
+        <div class="readout-list__row">
+          <dt>Per-Class Precision / Recall</dt>
+          <dd>Not yet computed</dd>
+        </div>
+        <div class="readout-list__row">
+          <dt>Confusion Matrices</dt>
+          <dd>Not yet computed</dd>
         </div>
       </dl>
     </aside>
