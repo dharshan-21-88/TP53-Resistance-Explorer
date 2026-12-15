@@ -79,9 +79,9 @@
             </div>
           </dl>
 
-          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Class Probabilities</h4>
-          <div class="dist-bars" style="margin-top: 0; margin-bottom: 0;">
-            {% for p in prediction.probabilities %}
+          <h4 class="sub-title" style="margin-bottom: var(--space-3);">Model Output Scores</h4>
+          <div class="dist-bars" style="margin-top: 0; margin-bottom: var(--space-3);">
+            {% for p in prediction.class_scores %}
             <div class="dist-bar-row">
               <span class="dist-bar-row__label">{{ p.class }}</span>
               <div class="dist-bar-track">
@@ -90,10 +90,13 @@
                   style="width: {{ p.percent }}%;"
                 ></div>
               </div>
-              <span class="dist-bar-row__stat">{{ "%.1f"|format(p.percent) }}%</span>
+              <span class="dist-bar-row__stat">{{ "%.3f"|format(p.score) }}</span>
             </div>
             {% endfor %}
           </div>
+          <p class="meta-line" style="line-height: 1.5;">
+            {{ prediction.score_note }}
+          </p>
         </div>
 
         <div>
@@ -142,21 +145,23 @@
 
 {% if metadata %}
 <section class="section">
-  <h2 class="section-title">Residue-Grouped Cross-Validation Results (5-Fold StratifiedGroupKFold)</h2>
+  <h2 class="section-title">Residue-Grouped Cross-Validation Results (5-Fold Shuffled StratifiedGroupKFold)</h2>
   <p class="prose">
     Evaluated on <strong>{{ "{:,}".format(metadata.dataset.n_variants) }}</strong> unique labelled missense
-    variants across <strong>{{ metadata.dataset.n_residue_positions }}</strong> residue positions.
-    Zero residue positions appear in both training and validation splits in any fold.
+    variants across <strong>{{ metadata.dataset.n_residue_positions }}</strong> residue positions using
+    <code>StratifiedGroupKFold(n_splits={{ metadata.validation.n_splits }}, shuffle={{ metadata.validation.shuffle }}, random_state={{ metadata.validation.random_state }})</code>
+    grouped by <code>position</code>. Zero residue positions appear in both training and validation sets in any fold.
   </p>
 
-  <div class="table-wrap" style="margin-top: var(--space-4); margin-bottom: var(--space-6);">
+  <div class="table-wrap" style="margin-top: var(--space-4); margin-bottom: var(--space-5);">
     <table class="data-table">
       <thead>
         <tr>
           <th>Model</th>
-          <th class="num">Out-of-Fold Macro-F1</th>
+          <th class="num">OOF Macro-F1</th>
           <th class="num">Balanced Accuracy</th>
           <th class="num">Overall Accuracy</th>
+          <th class="num">Fold Macro-F1 (Mean ± SD)</th>
         </tr>
       </thead>
       <tbody>
@@ -165,15 +170,38 @@
           <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</td>
           <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_balanced_accuracy) }}</td>
           <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.random_forest_cv.fold_macro_f1_std) }}</td>
         </tr>
         <tr>
-          <td>Logistic Regression (baseline comparison, balanced)</td>
+          <td>Logistic Regression (balanced)</td>
           <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_macro_f1) }}</td>
           <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_balanced_accuracy) }}</td>
           <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.oof_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.logistic_regression_cv.fold_macro_f1_std) }}</td>
         </tr>
+        {% if metadata.dummy_baseline_cv %}
+        <tr>
+          <td>DummyClassifier (most-frequent baseline)</td>
+          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_macro_f1) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_balanced_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.oof_accuracy) }}</td>
+          <td class="num">{{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_mean) }} ± {{ "%.4f"|format(metadata.dummy_baseline_cv.fold_macro_f1_std) }}</td>
+        </tr>
+        {% endif %}
       </tbody>
     </table>
+  </div>
+
+  <div class="note-block note-block--caution" style="margin-bottom: var(--space-6);">
+    <div class="note-block__title">Evaluation Limitations</div>
+    <p>
+      Outperforming a majority-class <code>DummyClassifier</code> shows measurable sequence-feature
+      signal on unseen positions, but overall macro-F1 ({{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }})
+      remains modest—especially on minority <code>Supertrans</code> and intermediate
+      <code>Partially functional</code> classes. No independent external test set was used, and
+      <code>TransactivationClass</code> labels are yeast reporter assay classifications, not absolute
+      biological truth.
+    </p>
   </div>
 
   <div class="grid-two">

@@ -50,7 +50,7 @@
         </div>
         <div class="spec-list__row">
           <dt>V147L ML prediction (RF)</dt>
-          <dd>{{ v147l.predicted_class }} ({{ "%.1f"|format(v147l.predicted_probability * 100) }}%)</dd>
+          <dd>{{ v147l.predicted_class }} (score {{ "%.2f"|format(v147l.predicted_score) }})</dd>
         </div>
         {% endif %}
         {% if y220c %}
