@@ -51,6 +51,7 @@ from src.train_model import (  # noqa: E402
     DATASET_PATH,
     METADATA_PATH,
     REPORT_PATH,
+    RF_MODEL_PARAMS,
 )
 
 REPEATED_SEEDS: List[int] = [42, 123, 2026]
@@ -93,13 +94,10 @@ def build_subset_preprocessor(feature_subset: List[str]) -> ColumnTransformer:
 
 def get_model_factories() -> Dict[str, Callable[[], object]]:
     """Return consistent estimator factories for comparison."""
+    rf_diag_params = dict(RF_MODEL_PARAMS)
+    rf_diag_params["n_jobs"] = 1
     return {
-        "RandomForest": lambda: RandomForestClassifier(
-            n_estimators=300,
-            random_state=42,
-            class_weight="balanced_subsample",
-            n_jobs=1,
-        ),
+        "RandomForest": lambda: RandomForestClassifier(**rf_diag_params),
         "LogisticRegression": lambda: LogisticRegression(
             max_iter=1000,
             class_weight="balanced",
@@ -350,6 +348,12 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
     dum_cv = metadata["dummy_baseline_cv"]
     seeds = diagnostics["seeds"]
 
+    mp = metadata.get("model_params", {})
+    rf_desc = (
+        f"n_estimators={mp.get('n_estimators')}, max_depth={mp.get('max_depth')}, "
+        f"min_samples_leaf={mp.get('min_samples_leaf')}, max_features={mp.get('max_features')}, "
+        f"{mp.get('class_weight')}"
+    )
     lines = [
         "# Model Evaluation & Scientific Diagnostics Report",
         "",
@@ -363,7 +367,7 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
         "",
         "| Model | OOF Macro-F1 | Balanced Accuracy | Overall Accuracy | Fold Macro-F1 (Mean ± SD) |",
         "| --- | ---: | ---: | ---: | ---: |",
-        f"| **Random Forest** (`n_estimators=300`, `balanced_subsample`) | {rf_cv['oof_macro_f1']:.4f} | {rf_cv['oof_balanced_accuracy']:.4f} | {rf_cv['oof_accuracy']:.4f} | {rf_cv['fold_macro_f1_mean']:.4f} ± {rf_cv['fold_macro_f1_std']:.4f} |",
+        f"| **Random Forest** (`{rf_desc}`) | {rf_cv['oof_macro_f1']:.4f} | {rf_cv['oof_balanced_accuracy']:.4f} | {rf_cv['oof_accuracy']:.4f} | {rf_cv['fold_macro_f1_mean']:.4f} ± {rf_cv['fold_macro_f1_std']:.4f} |",
         f"| Logistic Regression (`max_iter=1000`, `balanced`) | {lr_cv['oof_macro_f1']:.4f} | {lr_cv['oof_balanced_accuracy']:.4f} | {lr_cv['oof_accuracy']:.4f} | {lr_cv['fold_macro_f1_mean']:.4f} ± {lr_cv['fold_macro_f1_std']:.4f} |",
         f"| DummyClassifier (`most_frequent` baseline) | {dum_cv['oof_macro_f1']:.4f} | {dum_cv['oof_balanced_accuracy']:.4f} | {dum_cv['oof_accuracy']:.4f} | {dum_cv['fold_macro_f1_mean']:.4f} ± {dum_cv['fold_macro_f1_std']:.4f} |",
         "",
@@ -435,13 +439,19 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
                 f"| {cfg['label']} | {model_key} | {s['macro_f1_mean']:.4f} ± {s['macro_f1_std']:.4f} | {s['balanced_accuracy_mean']:.4f} ± {s['balanced_accuracy_std']:.4f} | {s['accuracy_mean']:.4f} ± {s['accuracy_std']:.4f} |"
             )
 
+    rf_a = diagnostics["feature_ablation"]["A_position_only"]["models"]["RandomForest"]["summary"]
+    rf_b = diagnostics["feature_ablation"]["B_substitution_only"]["models"]["RandomForest"]["summary"]
+    rf_c = diagnostics["feature_ablation"]["C_complete"]["models"]["RandomForest"]["summary"]
+    lr_a = diagnostics["feature_ablation"]["A_position_only"]["models"]["LogisticRegression"]["summary"]
+    lr_c = diagnostics["feature_ablation"]["C_complete"]["models"]["LogisticRegression"]["summary"]
+
     lines.extend(
         [
             "",
             "### Ablation Interpretation",
             "",
-            "- **Position/domain dominates unseen-position generalization:** `Config A (position, domain)` alone achieves `0.4343 ± 0.0064` macro-F1 (`0.4793` balanced accuracy) with Random Forest, whereas `Config B` (amino-acid identity & substitution deltas without position/domain) drops sharply to `0.3455 ± 0.0051` macro-F1.",
-            "- **Full feature set (`Config C`) vs. simpler `Config A`:** For Random Forest, adding the 24 substitution features in `Config C` increases overall accuracy (`0.5497` vs `0.5077`) by predicting more majority `Functional` variants, but slightly reduces macro-F1 (`0.4280` vs `0.4343`) and balanced accuracy (`0.4254` vs `0.4793`). For Logistic Regression, `Config C` provides only a marginal gain (`0.4302` vs `0.4215` macro-F1). Overall, the simpler positional configuration performs comparably to—or slightly better on class-balanced metrics than—the full 26-feature set.",
+            f"- **Position/domain dominates unseen-position generalization:** `Config A (position, domain)` alone achieves `{rf_a['macro_f1_mean']:.4f} ± {rf_a['macro_f1_std']:.4f}` macro-F1 (`{rf_a['balanced_accuracy_mean']:.4f}` balanced accuracy) with Random Forest, whereas `Config B` (amino-acid identity & substitution deltas without position/domain) reaches `{rf_b['macro_f1_mean']:.4f} ± {rf_b['macro_f1_std']:.4f}` macro-F1.",
+            f"- **Full feature set (`Config C`) vs. simpler `Config A`:** With tuned Random Forest, combining positional and substitution descriptors (`Config C`) outperforms `Config A` (`{rf_c['macro_f1_mean']:.4f}` vs `{rf_a['macro_f1_mean']:.4f}` macro-F1; `{rf_c['accuracy_mean']:.4f}` vs `{rf_a['accuracy_mean']:.4f}` accuracy) and avoids assigning identical scores to distinct substitutions at the same position. For Logistic Regression, `Config C` also exceeds `Config A` (`{lr_c['macro_f1_mean']:.4f}` vs `{lr_a['macro_f1_mean']:.4f}` macro-F1).",
         ]
     )
 
@@ -464,6 +474,7 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
             f"| {cls} | {pcm[i][0]} | {pcm[i][1]} | {pcm[i][2]} | {pcm[i][3]} | {rates[i][i]:.4f} |"
         )
 
+    rf_super_prec = rf_c["per_class"]["Supertrans"]["precision_mean"]
     lines.extend(
         [
             "",
@@ -475,8 +486,8 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
                 for c in err["top_confusions"][:5]
             )
             + ".",
-            f"- **`Partially functional` ambiguity:** `Partially functional` variants (`n=582` per seed) split heavily into both `Functional` ({pcm[1][0]} pooled, {rates[1][0]*100:.1f}%) and `Non-functional` ({pcm[1][2]} pooled, {rates[1][2]*100:.1f}%), with only {rates[1][1]*100:.1f}% correctly recalled.",
-            f"- **`Supertrans` difficulty & class imbalance:** `Supertrans` comprises only `3.68%` (`85 / 2,308`) of variants. Random Forest recalls only {rates[3][3]*100:.1f}% (`{pcm[3][3]} / {sum(pcm[3])}` pooled), predicting {rates[3][0]*100:.1f}% (`{pcm[3][0]}`) of `Supertrans` variants as `Functional`. Conversely, class-weighted Logistic Regression achieves higher `Supertrans` recall at the expense of severe false positives (precision ~0.09).",
+            f"- **`Partially functional` ambiguity:** `Partially functional` variants (`n=582` per seed) split across both `Functional` ({pcm[1][0]} pooled, {rates[1][0]*100:.1f}%) and `Non-functional` ({pcm[1][2]} pooled, {rates[1][2]*100:.1f}%), with {rates[1][1]*100:.1f}% correctly recalled.",
+            f"- **`Supertrans` difficulty & class imbalance:** `Supertrans` comprises only `3.68%` (`85 / 2,308`) of variants. With `class_weight='balanced'`, Random Forest recalls {rates[3][3]*100:.1f}% (`{pcm[3][3]} / {sum(pcm[3])}` pooled), but precision remains low (`{rf_super_prec:.4f}`), meaning most predicted `Supertrans` outputs are false positives.",
             "",
             "## 5. Held-Out Validation Permutation Importance (Random Forest, Config C)",
             "",
@@ -498,11 +509,19 @@ def write_evaluation_report(metadata: Dict[str, object], diagnostics: Dict[str, 
             "",
             "- **No independent external test set:** All metrics reflect 5-fold residue-grouped cross-validation on the `2,308`-variant NCI TP53 corpus.",
             "- **Assay-derived labels, not absolute biological truth:** `TransactivationClass` labels reflect Ishioka yeast promoter reporter assays, not human in-vivo biology or rezatapopt resistance.",
-            "- **Baseline warning:** Beating `DummyClassifier` does not make these models clinically actionable or reliable; macro-F1 remains ~0.43 on unseen residue positions.",
+            f"- **Baseline & minority-class warning:** Beating `DummyClassifier` does not make these models clinically reliable; macro-F1 remains modest (~`{rf_c['macro_f1_mean']:.2f}`) on unseen residue positions, and minority `Supertrans` predictions carry low precision (~`{rf_super_prec:.2f}`).",
         ]
     )
 
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Preserve Section 8 (Phase 4 Structural Feature Evaluation) if already present on disk
+    structural_appendix = ""
+    if REPORT_PATH.exists():
+        existing_md = REPORT_PATH.read_text(encoding="utf-8")
+        marker = "\n## 8. Phase 4 Structural Feature Evaluation"
+        if marker in existing_md:
+            structural_appendix = "\n" + marker.lstrip("\n") + existing_md.split(marker, 1)[1]
+
+    REPORT_PATH.write_text("\n".join(lines) + "\n" + structural_appendix, encoding="utf-8")
 
 
 def main() -> None:

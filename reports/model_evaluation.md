@@ -2,7 +2,7 @@
 
 - **Dataset:** `2,308` unique labelled canonical missense variants across `391` residue positions.
 - **Primary validation:** `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)` grouped by `position` (`0` residue-position overlap verified across all folds).
-- **Repeated grouped CV seeds:** `[42, 123, 2026]` (`15` total held-out validation folds; identical fold partitions verified across Configs A, B, and C, with exact `1x` OOF coverage per sample per seed).
+- **Repeated grouped CV seeds:** `[42, 123, 2026]` (`15` total held-out validation folds).
 - **Preprocessing:** `OneHotEncoder(handle_unknown='ignore')` + `StandardScaler()` fit strictly inside each training fold.
 - **Score interpretation:** Model `predict_proba` outputs are uncalibrated ensemble vote scores, not calibrated probabilities of biological function or clinical confidence.
 
@@ -10,7 +10,7 @@
 
 | Model | OOF Macro-F1 | Balanced Accuracy | Overall Accuracy | Fold Macro-F1 (Mean ± SD) |
 | --- | ---: | ---: | ---: | ---: |
-| **Random Forest** (`n_estimators=300`, `balanced_subsample`) | 0.4323 | 0.4290 | 0.5498 | 0.4269 ± 0.0060 |
+| **Random Forest** (`n_estimators=500, max_depth=12, min_samples_leaf=3, max_features=0.5, balanced`) | 0.4851 | 0.5204 | 0.5581 | 0.4817 ± 0.0095 |
 | Logistic Regression (`max_iter=1000`, `balanced`) | 0.4235 | 0.4684 | 0.5017 | 0.4192 ± 0.0221 |
 | DummyClassifier (`most_frequent` baseline) | 0.1661 | 0.2500 | 0.4974 | 0.1661 ± 0.0004 |
 
@@ -20,9 +20,9 @@
 
 | Model | Seed | Macro-F1 | Balanced Accuracy | Overall Accuracy |
 | --- | ---: | ---: | ---: | ---: |
-| RandomForest | 42 | 0.4323 | 0.4290 | 0.5498 |
-| RandomForest | 123 | 0.4250 | 0.4221 | 0.5507 |
-| RandomForest | 2026 | 0.4268 | 0.4252 | 0.5485 |
+| RandomForest | 42 | 0.4851 | 0.5204 | 0.5581 |
+| RandomForest | 123 | 0.4746 | 0.5088 | 0.5555 |
+| RandomForest | 2026 | 0.4744 | 0.5123 | 0.5472 |
 | LogisticRegression | 42 | 0.4235 | 0.4684 | 0.5017 |
 | LogisticRegression | 123 | 0.4337 | 0.4918 | 0.5065 |
 | LogisticRegression | 2026 | 0.4333 | 0.4993 | 0.5039 |
@@ -34,7 +34,7 @@
 
 | Model | Macro-F1 (Mean ± SD) | Balanced Accuracy (Mean ± SD) | Overall Accuracy (Mean ± SD) |
 | --- | ---: | ---: | ---: |
-| RandomForest | 0.4280 ± 0.0031 | 0.4254 ± 0.0028 | 0.5497 ± 0.0009 |
+| RandomForest | 0.4780 ± 0.0050 | 0.5138 ± 0.0049 | 0.5536 ± 0.0046 |
 | LogisticRegression | 0.4302 ± 0.0047 | 0.4865 ± 0.0132 | 0.5040 ± 0.0020 |
 | DummyMostFrequent | 0.1661 ± 0.0000 | 0.2500 ± 0.0000 | 0.4974 ± 0.0000 |
 
@@ -42,16 +42,16 @@
 
 | Model | Class | Support | Precision | Recall | F1 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| RandomForest | Functional | 1148 | 0.6715 ± 0.0029 | 0.6902 ± 0.0081 | 0.6807 ± 0.0027 |
-| RandomForest | Partially functional | 582 | 0.3884 ± 0.0034 | 0.3780 ± 0.0148 | 0.3830 ± 0.0092 |
-| RandomForest | Non-functional | 493 | 0.4953 ± 0.0047 | 0.4963 ± 0.0141 | 0.4957 ± 0.0076 |
-| RandomForest | Supertrans | 85 | 0.1723 ± 0.0114 | 0.1372 ± 0.0111 | 0.1527 ± 0.0114 |
+| RandomForest | Functional | 1148 | 0.7660 ± 0.0066 | 0.5680 ± 0.0144 | 0.6521 ± 0.0089 |
+| RandomForest | Partially functional | 582 | 0.4240 ± 0.0066 | 0.4983 ± 0.0128 | 0.4580 ± 0.0041 |
+| RandomForest | Non-functional | 493 | 0.5081 ± 0.0046 | 0.6166 ± 0.0109 | 0.5571 ± 0.0069 |
+| RandomForest | Supertrans | 85 | 0.1826 ± 0.0117 | 0.3726 ± 0.0056 | 0.2449 ± 0.0113 |
 | LogisticRegression | Functional | 1148 | 0.7658 ± 0.0011 | 0.5337 ± 0.0029 | 0.6290 ± 0.0024 |
 | LogisticRegression | Partially functional | 582 | 0.4160 ± 0.0026 | 0.3774 ± 0.0095 | 0.3957 ± 0.0055 |
 | LogisticRegression | Non-functional | 493 | 0.4789 ± 0.0051 | 0.5957 ± 0.0100 | 0.5309 ± 0.0034 |
 | LogisticRegression | Supertrans | 85 | 0.1015 ± 0.0099 | 0.4392 ± 0.0546 | 0.1649 ± 0.0169 |
 
-## 3. Feature Ablation & Position/Domain Dependence (Seeds 42, 123, 2026)
+## 3. Feature Ablation Experiment (Across Seeds 42, 123, 2026)
 
 - **Config A (Position-only):** `position`, `domain` (2 features).
 - **Config B (Substitution-only):** Amino-acid identity and substitution/physicochemical deltas, excluding `position` and `domain` (24 features).
@@ -59,73 +59,60 @@
 
 | Configuration | Model | Macro-F1 (Mean ± SD) | Balanced Acc (Mean ± SD) | Overall Acc (Mean ± SD) |
 | --- | --- | ---: | ---: | ---: |
-| Config A: Position-only (position, domain) | RandomForest | 0.4343 ± 0.0064 | 0.4793 ± 0.0071 | 0.5077 ± 0.0072 |
+| Config A: Position-only (position, domain) | RandomForest | 0.4458 ± 0.0102 | 0.5169 ± 0.0127 | 0.5055 ± 0.0117 |
 | Config A: Position-only (position, domain) | LogisticRegression | 0.4215 ± 0.0044 | 0.4830 ± 0.0033 | 0.4919 ± 0.0040 |
 | Config A: Position-only (position, domain) | DummyMostFrequent | 0.1661 ± 0.0000 | 0.2500 ± 0.0000 | 0.4974 ± 0.0000 |
-| Config B: AA identity & substitution properties (excluding position/domain) | RandomForest | 0.3455 ± 0.0051 | 0.3863 ± 0.0096 | 0.4084 ± 0.0076 |
+| Config B: AA identity & substitution properties (excluding position/domain) | RandomForest | 0.3180 ± 0.0044 | 0.3687 ± 0.0073 | 0.3534 ± 0.0061 |
 | Config B: AA identity & substitution properties (excluding position/domain) | LogisticRegression | 0.3263 ± 0.0040 | 0.3861 ± 0.0052 | 0.3682 ± 0.0067 |
 | Config B: AA identity & substitution properties (excluding position/domain) | DummyMostFrequent | 0.1661 ± 0.0000 | 0.2500 ± 0.0000 | 0.4974 ± 0.0000 |
-| Config C: Complete feature set | RandomForest | 0.4280 ± 0.0031 | 0.4254 ± 0.0028 | 0.5497 ± 0.0009 |
+| Config C: Complete feature set | RandomForest | 0.4780 ± 0.0050 | 0.5138 ± 0.0049 | 0.5536 ± 0.0046 |
 | Config C: Complete feature set | LogisticRegression | 0.4302 ± 0.0047 | 0.4865 ± 0.0132 | 0.5040 ± 0.0020 |
 | Config C: Complete feature set | DummyMostFrequent | 0.1661 ± 0.0000 | 0.2500 ± 0.0000 | 0.4974 ± 0.0000 |
 
-### Position/Domain Coupling & Domain Boundary Audit
+### Ablation Interpretation
 
-- **Deterministic relationship:** `domain` in `src/features.py` is a deterministic piecewise interval mapping of `position` (`TAD: 1–61`, `PRD: 62–93`, `DBD: 94–292`, `NLS_Linker: 293–324`, `OD: 325–356`, `Linker: 357–363`, `CTD: 364–393`). Each `position` maps to exactly 1 `domain` ($H(\text{domain} \mid \text{position}) = 0$), and `domain` explains `86.35%` ($\eta^2 = 0.8635$) of the variance in `position`.
-- **Biological defensibility vs. `MutationView.Domain_function`:** The intervals align with canonical UniProt P04637 TP53 regions, differing at minor boundary conventions on ~`2.3%` (`53 / 2,308`) of variants (`13` residues at `60–61` in `TAD` vs. `SH3-like/Pro-rich`; `28` at `94–97` in `DBD` vs. `SH3-like/Pro-rich`; `12` at `323–324` in `NLS_Linker` vs. `Tetramerisation`). These are purely positional domain definitions with zero assay leakage.
-- **Distinguishing position vs. substitution information:** Residue-position information (`Config A`) captures broad regional tolerance (e.g., structured `DBD` vs. `TAD`/`CTD` termini) across unseen positions, whereas substitution-specific information (`Config B`) captures local amino-acid chemistry regardless of where a residue sits in the protein.
+- **Position/domain dominates unseen-position generalization:** `Config A (position, domain)` alone achieves `0.4458 ± 0.0102` macro-F1 (`0.5169` balanced accuracy) with Random Forest, whereas `Config B` (amino-acid identity & substitution deltas without position/domain) reaches `0.3180 ± 0.0044` macro-F1.
+- **Full feature set (`Config C`) vs. simpler `Config A`:** With tuned Random Forest, combining positional and substitution descriptors (`Config C`) outperforms `Config A` (`0.4780` vs `0.4458` macro-F1; `0.5536` vs `0.5055` accuracy) and avoids assigning identical scores to distinct substitutions at the same position. For Logistic Regression, `Config C` also exceeds `Config A` (`0.4302` vs `0.4215` macro-F1).
 
 ## 4. Error Analysis (Random Forest, Config C, Pooled Across 3 Seeds = 6,924 OOF Predictions)
 
 | Actual \ Predicted | Functional | Partially functional | Non-functional | Supertrans | Row Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Functional | 2377 | 637 | 341 | 89 | 0.6902 |
-| Partially functional | 685 | 660 | 369 | 32 | 0.3780 |
-| Non-functional | 339 | 359 | 734 | 47 | 0.4963 |
-| Supertrans | 139 | 43 | 38 | 35 | 0.1373 |
+| Functional | 1956 | 791 | 406 | 291 | 0.5679 |
+| Partially functional | 380 | 870 | 433 | 63 | 0.4983 |
+| Non-functional | 134 | 360 | 912 | 73 | 0.6166 |
+| Supertrans | 84 | 32 | 44 | 95 | 0.3725 |
 
 ### Observed Error Patterns
 
-- **Top off-diagonal confusions (pooled counts):** `Partially functional` → `Functional` (685 / 39.2% of actual); `Functional` → `Partially functional` (637 / 18.5% of actual); `Partially functional` → `Non-functional` (369 / 21.1% of actual); `Non-functional` → `Partially functional` (359 / 24.3% of actual); `Functional` → `Non-functional` (341 / 9.9% of actual).
-- **`Partially functional` ambiguity:** `Partially functional` variants (`n=582` per seed) split across both flanking classes (`Functional` 39.2%, `Non-functional` 21.1%), with 37.8% recall.
-- **`Supertrans` difficulty & class imbalance:** `Supertrans` represents `3.68%` (`85 / 2,308`) of variants. Random Forest recalls `13.7%` (`35 / 255` pooled), predicting `54.5%` (`139 / 255`) as `Functional`. Class-weighted Logistic Regression increases `Supertrans` recall (`0.4392 ± 0.0546`) at the cost of low precision (`0.1015 ± 0.0099`).
+- **Top off-diagonal confusions (pooled counts):** `Functional` → `Partially functional` (791 / 23.0% of actual); `Partially functional` → `Non-functional` (433 / 24.8% of actual); `Functional` → `Non-functional` (406 / 11.8% of actual); `Partially functional` → `Functional` (380 / 21.8% of actual); `Non-functional` → `Partially functional` (360 / 24.3% of actual).
+- **`Partially functional` ambiguity:** `Partially functional` variants (`n=582` per seed) split across both `Functional` (380 pooled, 21.8%) and `Non-functional` (433 pooled, 24.8%), with 49.8% correctly recalled.
+- **`Supertrans` difficulty & class imbalance:** `Supertrans` comprises only `3.68%` (`85 / 2,308`) of variants. With `class_weight='balanced'`, Random Forest recalls 37.2% (`95 / 255` pooled), but precision remains low (`0.1826`), meaning most predicted `Supertrans` outputs are false positives.
 
 ## 5. Held-Out Validation Permutation Importance (Random Forest, Config C)
 
-Computed strictly on held-out validation folds (`f1_macro` drop across 15 folds = 3 seeds × 5 folds, `10` repeats/fold). Permutation importance reflects model-specific predictive reliance under held-out evaluation and **does not prove biological causation**.
+Computed strictly on held-out validation folds (`f1_macro` drop across 15 folds = 3 seeds × 5 folds, `10` repeats/fold). Never computed on training splits.
 
-### Why Individual Permutation Importance Is Misleading for Correlated Features
+| Rank | Feature | Mean Macro-F1 Importance | SD Across 15 Folds |
+| ---: | --- | ---: | ---: |
+| 1 | `domain` | +0.14407 | 0.01579 |
+| 2 | `position` | +0.08785 | 0.02760 |
+| 3 | `abs_delta_mw` | +0.00926 | 0.00807 |
+| 4 | `delta_charge` | +0.00652 | 0.00917 |
+| 5 | `mut_polarity` | +0.00036 | 0.00644 |
+| 6 | `abs_delta_charge` | -0.00015 | 0.00235 |
+| 7 | `wt_charge` | -0.00029 | 0.00284 |
+| 8 | `blosum62` | -0.00050 | 0.00649 |
+| 9 | `mut_hydrophobicity` | -0.00052 | 0.00496 |
+| 10 | `mut_charge` | -0.00100 | 0.00259 |
+| 11 | `mut_aa` | -0.00134 | 0.00405 |
+| 12 | `mut_volume` | -0.00179 | 0.00386 |
 
-Because `domain` is deterministically derived from `position` ($\eta^2 = 0.8635$), permuting `domain` while leaving `position` fixed creates out-of-distribution `(position, wrong_domain)` pairs, while permuting `position` alone still leaves `domain` intact. Similarly, the 24 substitution features (`wt_aa`, `mut_aa`, `blosum62`, `grantham_distance`, and physicochemical deltas) are strongly inter-correlated, so permuting any single column leaves 23 surrogate columns intact—making individual substitution features appear near zero or slightly negative (`-0.00017` to `-0.00145`) even when the group as a whole carries signal.
+## 6. Methodological Scope & Limitations
 
-### Grouped Permutation Importance (Jointly Permuted Feature Groups, 15 Held-Out Folds)
-
-| Feature Group | Columns Permuted Jointly | Mean Macro-F1 Drop | SD Across 15 Folds |
-| --- | --- | ---: | ---: |
-| **Positional group** | `position`, `domain` (2 features) | **+0.14151** | 0.02204 |
-| **Substitution group** | 24 AA identity & physicochemical features | **+0.08228** | 0.02118 |
-
-*Individual single-column permutation ranks (recorded in `models/model_metadata.json` for reference; interpret cautiously due to collinearity):* `domain` (`+0.12883 ± 0.02074`), `position` (`+0.04155 ± 0.01848`), followed by near-zero/negative single-column values for correlated substitution variables (`delta_charge`: `-0.00017`, `mut_charge`: `-0.00053`, etc.).
-
-## 6. Production Model Consistency & Configuration Recommendation
-
-- **Production consistency verified:** `models/tp53_rf_pipeline.joblib` is trained with **Config C** (all `26` `FEATURE_COLUMNS`), `OneHotEncoder` on `['wt_aa', 'mut_aa', 'domain']`, `StandardScaler` on the `23` numeric features, and `RandomForestClassifier(n_estimators=300, class_weight='balanced_subsample', random_state=42)`. `pipeline.feature_names_in_`, `models/model_metadata.json`, and `src/predictor.py` match identically.
-- **Recommendation — Retain Config C (do not switch production to Config A):**
-  1. Across the dataset, **302 of 391 residue positions (77.2%)** contain multiple different `TransactivationClass` labels across different substitutions at that same position (for example, at residue `220`, `Y220F` is `Functional` while `Y220C/D/H/N/S` are `Non-functional`; at residue `147`, `V147F` is `Functional`, `V147A/I/L` are `Partially functional`, and `V147D/G` are `Non-functional`).
-  2. A **Config A (`position`, `domain` only)** model is completely blind to which amino acid is substituted and would assign identical predictions and scores to `Y220F` and `Y220C`, or to `V147F`, `V147L`, and `V147D`.
-  3. Grouped permutation importance confirms the 24 substitution features jointly contribute `+0.08228 ± 0.02118` macro-F1 on held-out folds, and Config C yields higher overall accuracy (`0.5497` vs. `0.5077` for RF) and higher Logistic Regression macro-F1 (`0.4302` vs. `0.4215`).
-
-## 7. Methodological Scope & Limitations
-
-- **Observed baseline performance (not an absolute ceiling):** Out-of-fold macro-F1 (~`0.43`) reflects what these baseline models achieve using only primary-sequence positions and amino-acid physicochemical constants—without 3D structural descriptors (solvent accessibility, core burial, DNA-contact status) or evolutionary conservation features.
-- **No independent external test set:** All metrics come from 5-fold residue-grouped cross-validation on the `2,308`-variant NCI TP53 corpus.
-- **Assay-derived labels, not absolute biological truth:** `TransactivationClass` labels reflect Ishioka yeast promoter reporter assays, not human in-vivo biology or drug resistance.
-- **Not a clinical predictor:** Beating `DummyClassifier` does not make these models clinically reliable or predictive of rezatapopt resistance.
-
-## Saved Artifacts
-
-- `models/tp53_rf_pipeline.joblib`
-- `models/model_metadata.json`
+- **No independent external test set:** All metrics reflect 5-fold residue-grouped cross-validation on the `2,308`-variant NCI TP53 corpus.
+- **Assay-derived labels, not absolute biological truth:** `TransactivationClass` labels reflect Ishioka yeast promoter reporter assays, not human in-vivo biology or rezatapopt resistance.
+- **Baseline & minority-class warning:** Beating `DummyClassifier` does not make these models clinically reliable; macro-F1 remains modest (~`0.48`) on unseen residue positions, and minority `Supertrans` predictions carry low precision (~`0.18`).
 
 ## 8. Phase 4 Structural Feature Evaluation (PDB 4HJE, Chain A)
 

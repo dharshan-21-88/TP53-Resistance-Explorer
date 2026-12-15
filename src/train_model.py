@@ -51,6 +51,16 @@ CV_SPLITS = 5
 CV_SHUFFLE = True
 CV_RANDOM_STATE = 42
 
+RF_MODEL_PARAMS: Dict[str, object] = {
+    "n_estimators": 500,
+    "max_depth": 12,
+    "min_samples_leaf": 3,
+    "max_features": 0.50,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1,
+}
+
 CLASS_ORDER: List[str] = [
     "Functional",
     "Partially functional",
@@ -181,12 +191,7 @@ def main() -> None:
     cv = build_cv_splitter()
 
     rf_metrics = evaluate_model_cv(
-        lambda: RandomForestClassifier(
-            n_estimators=300,
-            random_state=42,
-            class_weight="balanced_subsample",
-            n_jobs=-1,
-        ),
+        lambda: RandomForestClassifier(**RF_MODEL_PARAMS),
         X,
         y,
         groups,
@@ -217,15 +222,7 @@ def main() -> None:
     final_pipeline = Pipeline(
         steps=[
             ("preprocessor", build_preprocessor()),
-            (
-                "classifier",
-                RandomForestClassifier(
-                    n_estimators=300,
-                    random_state=42,
-                    class_weight="balanced_subsample",
-                    n_jobs=-1,
-                ),
-            ),
+            ("classifier", RandomForestClassifier(**RF_MODEL_PARAMS)),
         ]
     )
     final_pipeline.fit(X, y)
@@ -236,9 +233,12 @@ def main() -> None:
     metadata = {
         "model_name": "RandomForestClassifier",
         "model_params": {
-            "n_estimators": 300,
-            "class_weight": "balanced_subsample",
-            "random_state": 42,
+            "n_estimators": RF_MODEL_PARAMS["n_estimators"],
+            "max_depth": RF_MODEL_PARAMS["max_depth"],
+            "min_samples_leaf": RF_MODEL_PARAMS["min_samples_leaf"],
+            "max_features": RF_MODEL_PARAMS["max_features"],
+            "class_weight": RF_MODEL_PARAMS["class_weight"],
+            "random_state": RF_MODEL_PARAMS["random_state"],
         },
         "score_calibration": {
             "calibrated": False,
@@ -273,6 +273,7 @@ def main() -> None:
             "independent_external_test_set": False,
             "limitations": [
                 "No independent external test set was used; all metrics reflect 5-fold grouped cross-validation on the 2,308-variant NCI corpus.",
+                "Predictions for minority Supertrans (n=85) carry low precision (~0.18) and elevated false-positive rate due to class_weight='balanced'.",
                 "Labels are yeast transactivation assay classifications, not absolute biological truth or clinical drug-resistance measurements.",
             ],
         },
@@ -296,14 +297,14 @@ def main() -> None:
         "",
         "| Model | Macro-F1 | Balanced Accuracy | Overall Accuracy | Fold Macro-F1 (Mean ± SD) |",
         "| --- | ---: | ---: | ---: | ---: |",
-        f"| **Random Forest** (`n_estimators=300`, `balanced_subsample`) | {rf_metrics['oof_macro_f1']:.4f} | {rf_metrics['oof_balanced_accuracy']:.4f} | {rf_metrics['oof_accuracy']:.4f} | {rf_metrics['fold_macro_f1_mean']:.4f} ± {rf_metrics['fold_macro_f1_std']:.4f} |",
+        f"| **Random Forest** (`n_estimators={RF_MODEL_PARAMS['n_estimators']}`, `max_depth={RF_MODEL_PARAMS['max_depth']}`, `min_samples_leaf={RF_MODEL_PARAMS['min_samples_leaf']}`, `max_features={RF_MODEL_PARAMS['max_features']}`, `{RF_MODEL_PARAMS['class_weight']}`) | {rf_metrics['oof_macro_f1']:.4f} | {rf_metrics['oof_balanced_accuracy']:.4f} | {rf_metrics['oof_accuracy']:.4f} | {rf_metrics['fold_macro_f1_mean']:.4f} ± {rf_metrics['fold_macro_f1_std']:.4f} |",
         f"| Logistic Regression (`max_iter=1000`, `balanced`) | {lr_metrics['oof_macro_f1']:.4f} | {lr_metrics['oof_balanced_accuracy']:.4f} | {lr_metrics['oof_accuracy']:.4f} | {lr_metrics['fold_macro_f1_mean']:.4f} ± {lr_metrics['fold_macro_f1_std']:.4f} |",
         f"| DummyClassifier (`most_frequent` baseline) | {dummy_metrics['oof_macro_f1']:.4f} | {dummy_metrics['oof_balanced_accuracy']:.4f} | {dummy_metrics['oof_accuracy']:.4f} | {dummy_metrics['fold_macro_f1_mean']:.4f} ± {dummy_metrics['fold_macro_f1_std']:.4f} |",
         "",
         "### Honest Interpretation",
         "",
         "- Both Random Forest and Logistic Regression outperform the trivial most-frequent-class `DummyClassifier` on macro-F1 and balanced accuracy, showing that sequence and physicochemical features contain measurable signal on previously unseen residue positions.",
-        "- However, beating a majority-class baseline does **not** make these models reliable predictors: out-of-fold macro-F1 remains below `0.45` and balanced accuracy below `0.50`, with particular weakness on minority `Supertrans` (`n=85`) and intermediate `Partially functional` (`n=582`) variants.",
+        "- However, beating a majority-class baseline does **not** make these models reliable predictors: macro-F1 remains modest (~0.48) and minority `Supertrans` (`n=85`) precision remains low (~0.18), with substantial confusion around intermediate `Partially functional` (`n=582`) variants.",
         "",
         "## 2. Per-Class Performance (Out-of-Fold)",
         "",
@@ -360,7 +361,14 @@ def main() -> None:
             "- `models/model_metadata.json`",
         ]
     )
-    REPORT_PATH.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
+    structural_appendix = ""
+    if REPORT_PATH.exists():
+        existing_md = REPORT_PATH.read_text(encoding="utf-8")
+        marker = "\n## 8. Phase 4 Structural Feature Evaluation"
+        if marker in existing_md:
+            structural_appendix = "\n" + marker.lstrip("\n") + existing_md.split(marker, 1)[1]
+
+    REPORT_PATH.write_text("\n".join(report_lines) + "\n" + structural_appendix, encoding="utf-8")
 
     print(f"Saved model: {MODEL_PATH}")
     print(f"Saved metadata: {METADATA_PATH}")

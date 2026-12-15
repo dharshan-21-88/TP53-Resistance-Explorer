@@ -187,8 +187,8 @@
     <p>
       Outperforming a majority-class <code>DummyClassifier</code> shows measurable sequence-feature
       signal on unseen positions, but overall macro-F1 ({{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }})
-      remains modest—especially on minority <code>Supertrans</code> and intermediate
-      <code>Partially functional</code> classes. No independent external test set was used, and
+      remains modest—especially low precision (~0.18) on minority <code>Supertrans</code> (n=85, elevated false positives under class balancing)
+      and ambiguity in <code>Partially functional</code> variants. No independent external test set was used, and
       <code>TransactivationClass</code> labels are yeast reporter assay classifications, not absolute
       biological truth.
     </p>
@@ -217,7 +217,14 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Random Forest</strong> (300 trees, balanced_subsample)</td>
+              <td>
+                <strong>Random Forest</strong>
+                ({{ metadata.model_params.n_estimators }} trees,
+                {% if metadata.model_params.max_depth %}depth={{ metadata.model_params.max_depth }}, {% endif %}
+                {% if metadata.model_params.min_samples_leaf %}leaf={{ metadata.model_params.min_samples_leaf }}, {% endif %}
+                {% if metadata.model_params.max_features %}mf={{ metadata.model_params.max_features }}, {% endif %}
+                {{ metadata.model_params.class_weight }})
+              </td>
               <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_macro_f1) }}</td>
               <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_balanced_accuracy) }}</td>
               <td class="num">{{ "%.4f"|format(metadata.random_forest_cv.oof_accuracy) }}</td>

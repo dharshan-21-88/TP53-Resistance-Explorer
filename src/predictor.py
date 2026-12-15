@@ -20,7 +20,8 @@ METADATA_PATH = PROJECT_ROOT / "models" / "model_metadata.json"
 
 RESEARCH_PREDICTION_DISCLAIMER = (
     "Experimental research model trained on NCI TP53 yeast transactivation labels using "
-    "sequence and physicochemical features only. Not a clinical diagnostic tool or a "
+    "sequence and physicochemical features only. Minority Supertrans predictions have low "
+    "precision (~0.18) with frequent false positives. Not a clinical diagnostic tool or a "
     "drug-resistance predictor."
 )
 
