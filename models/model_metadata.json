@@ -5,7 +5,11 @@
     "class_weight": "balanced_subsample",
     "random_state": 42
   },
-  "trained_at_utc": "2026-12-15T04:54:28.642701+00:00",
+  "score_calibration": {
+    "calibrated": false,
+    "description": "Random Forest predict_proba outputs represent uncalibrated ensemble class-vote proportions, not calibrated probabilities of biological function or clinical confidence."
+  },
+  "trained_at_utc": "2026-12-15T05:13:03.022873+00:00",
   "dataset": {
     "path": "data/processed/tp53_functional_dataset.csv",
     "n_variants": 2308,
@@ -21,7 +25,8 @@
       "Partially functional": 582,
       "Non-functional": 493,
       "Supertrans": 85
-    }
+    },
+    "label_provenance": "TransactivationClass labels are derived from Ishioka yeast promoter reporter assays in NCI TP53 MutationView r21, not absolute biological truth."
   },
   "feature_columns": [
     "wt_aa",
@@ -84,221 +89,3722 @@
   "validation": {
     "strategy": "StratifiedGroupKFold",
     "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
     "group_column": "position",
-    "zero_residue_overlap_verified": true
+    "zero_residue_overlap_verified": true,
+    "independent_external_test_set": false,
+    "limitations": [
+      "No independent external test set was used; all metrics reflect 5-fold grouped cross-validation on the 2,308-variant NCI corpus.",
+      "Labels are yeast transactivation assay classifications, not absolute biological truth or clinical drug-resistance measurements."
+    ]
   },
   "random_forest_cv": {
-    "oof_macro_f1": 0.4345,
-    "oof_balanced_accuracy": 0.4322,
-    "oof_accuracy": 0.5633,
-    "fold_macro_f1_mean": 0.4312,
-    "fold_macro_f1_std": 0.0211,
-    "fold_balanced_acc_mean": 0.432,
-    "fold_balanced_acc_std": 0.0194,
+    "oof_macro_f1": 0.4323,
+    "oof_balanced_accuracy": 0.429,
+    "oof_accuracy": 0.5498,
+    "fold_macro_f1_mean": 0.4269,
+    "fold_macro_f1_std": 0.006,
+    "fold_balanced_acc_mean": 0.4298,
+    "fold_balanced_acc_std": 0.0127,
+    "fold_accuracy_mean": 0.5497,
+    "fold_accuracy_std": 0.0261,
     "per_class": [
       {
         "class": "Functional",
-        "precision": 0.6784,
-        "recall": 0.7056,
-        "f1_score": 0.6917,
+        "precision": 0.6744,
+        "recall": 0.6873,
+        "f1_score": 0.6808,
         "support": 1148
       },
       {
         "class": "Partially functional",
-        "precision": 0.3989,
-        "recall": 0.3763,
-        "f1_score": 0.3873,
+        "precision": 0.3922,
+        "recall": 0.3969,
+        "f1_score": 0.3945,
         "support": 582
       },
       {
         "class": "Non-functional",
-        "precision": 0.522,
-        "recall": 0.5294,
-        "f1_score": 0.5257,
+        "precision": 0.4917,
+        "recall": 0.4787,
+        "f1_score": 0.4851,
         "support": 493
       },
       {
         "class": "Supertrans",
-        "precision": 0.1538,
-        "recall": 0.1176,
-        "f1_score": 0.1333,
+        "precision": 0.1884,
+        "recall": 0.1529,
+        "f1_score": 0.1688,
         "support": 85
       }
     ],
     "confusion_matrix": [
       [
-        810,
-        203,
-        108,
-        27
+        789,
+        213,
+        117,
+        29
       ],
       [
+        223,
         231,
-        219,
-        121,
-        11
+        116,
+        12
       ],
       [
-        102,
-        113,
-        261,
-        17
+        115,
+        127,
+        236,
+        15
       ],
       [
-        51,
-        14,
-        10,
-        10
+        43,
+        18,
+        11,
+        13
       ]
     ],
     "folds": [
       {
         "fold": 1,
-        "n_train": 1843,
-        "n_val": 465,
-        "n_val_positions": 79,
-        "macro_f1": 0.4481,
-        "balanced_accuracy": 0.446
+        "n_train": 1848,
+        "n_val": 460,
+        "n_val_positions": 77,
+        "macro_f1": 0.424,
+        "balanced_accuracy": 0.4297,
+        "accuracy": 0.563
       },
       {
         "fold": 2,
-        "n_train": 1843,
-        "n_val": 465,
+        "n_train": 1848,
+        "n_val": 460,
         "n_val_positions": 79,
-        "macro_f1": 0.4363,
-        "balanced_accuracy": 0.4344
+        "macro_f1": 0.4381,
+        "balanced_accuracy": 0.4218,
+        "accuracy": 0.5478
       },
       {
         "fold": 3,
-        "n_train": 1849,
-        "n_val": 459,
+        "n_train": 1848,
+        "n_val": 460,
         "n_val_positions": 78,
-        "macro_f1": 0.4301,
-        "balanced_accuracy": 0.4303
+        "macro_f1": 0.4277,
+        "balanced_accuracy": 0.4534,
+        "accuracy": 0.5
       },
       {
         "fold": 4,
-        "n_train": 1847,
-        "n_val": 461,
-        "n_val_positions": 78,
-        "macro_f1": 0.3917,
-        "balanced_accuracy": 0.3966
+        "n_train": 1842,
+        "n_val": 466,
+        "n_val_positions": 79,
+        "macro_f1": 0.4214,
+        "balanced_accuracy": 0.4166,
+        "accuracy": 0.5708
       },
       {
         "fold": 5,
-        "n_train": 1850,
-        "n_val": 458,
-        "n_val_positions": 77,
-        "macro_f1": 0.45,
-        "balanced_accuracy": 0.4528
+        "n_train": 1846,
+        "n_val": 462,
+        "n_val_positions": 78,
+        "macro_f1": 0.4233,
+        "balanced_accuracy": 0.4274,
+        "accuracy": 0.5671
       }
     ]
   },
   "logistic_regression_cv": {
-    "oof_macro_f1": 0.4264,
-    "oof_balanced_accuracy": 0.4852,
-    "oof_accuracy": 0.4952,
-    "fold_macro_f1_mean": 0.4227,
-    "fold_macro_f1_std": 0.0289,
-    "fold_balanced_acc_mean": 0.4853,
-    "fold_balanced_acc_std": 0.0581,
+    "oof_macro_f1": 0.4235,
+    "oof_balanced_accuracy": 0.4684,
+    "oof_accuracy": 0.5017,
+    "fold_macro_f1_mean": 0.4192,
+    "fold_macro_f1_std": 0.0221,
+    "fold_balanced_acc_mean": 0.4695,
+    "fold_balanced_acc_std": 0.0569,
+    "fold_accuracy_mean": 0.5016,
+    "fold_accuracy_std": 0.0367,
     "per_class": [
       {
         "class": "Functional",
-        "precision": 0.7648,
-        "recall": 0.5183,
-        "f1_score": 0.6179,
+        "precision": 0.765,
+        "recall": 0.5331,
+        "f1_score": 0.6283,
         "support": 1148
       },
       {
         "class": "Partially functional",
-        "precision": 0.4181,
+        "precision": 0.4126,
         "recall": 0.3814,
-        "f1_score": 0.3989,
+        "f1_score": 0.3964,
         "support": 582
       },
       {
         "class": "Non-functional",
-        "precision": 0.4906,
-        "recall": 0.5822,
-        "f1_score": 0.5325,
+        "precision": 0.4733,
+        "recall": 0.5943,
+        "f1_score": 0.527,
         "support": 493
       },
       {
         "class": "Supertrans",
-        "precision": 0.0942,
-        "recall": 0.4588,
-        "f1_score": 0.1563,
+        "precision": 0.0883,
+        "recall": 0.3647,
+        "f1_score": 0.1422,
         "support": 85
       }
     ],
     "confusion_matrix": [
       [
-        595,
-        210,
-        122,
-        221
+        612,
+        208,
+        145,
+        183
       ],
       [
-        125,
+        131,
         222,
         158,
-        77
+        71
       ],
       [
-        32,
-        97,
-        287,
-        77
+        31,
+        103,
+        293,
+        66
       ],
       [
         26,
-        2,
-        18,
-        39
+        5,
+        23,
+        31
       ]
     ],
     "folds": [
       {
         "fold": 1,
-        "n_train": 1843,
-        "n_val": 465,
-        "n_val_positions": 79,
-        "macro_f1": 0.4012,
-        "balanced_accuracy": 0.4689
+        "n_train": 1848,
+        "n_val": 460,
+        "n_val_positions": 77,
+        "macro_f1": 0.4178,
+        "balanced_accuracy": 0.4206,
+        "accuracy": 0.5413
       },
       {
         "fold": 2,
-        "n_train": 1843,
-        "n_val": 465,
+        "n_train": 1848,
+        "n_val": 460,
         "n_val_positions": 79,
-        "macro_f1": 0.4488,
-        "balanced_accuracy": 0.5266
+        "macro_f1": 0.378,
+        "balanced_accuracy": 0.4036,
+        "accuracy": 0.4522
       },
       {
         "fold": 3,
-        "n_train": 1849,
-        "n_val": 459,
+        "n_train": 1848,
+        "n_val": 460,
         "n_val_positions": 78,
-        "macro_f1": 0.4473,
-        "balanced_accuracy": 0.5275
+        "macro_f1": 0.4287,
+        "balanced_accuracy": 0.5657,
+        "accuracy": 0.4674
       },
       {
         "fold": 4,
-        "n_train": 1847,
-        "n_val": 461,
-        "n_val_positions": 78,
-        "macro_f1": 0.3764,
-        "balanced_accuracy": 0.3781
+        "n_train": 1842,
+        "n_val": 466,
+        "n_val_positions": 79,
+        "macro_f1": 0.4428,
+        "balanced_accuracy": 0.4826,
+        "accuracy": 0.5408
       },
       {
         "fold": 5,
-        "n_train": 1850,
-        "n_val": 458,
-        "n_val_positions": 77,
-        "macro_f1": 0.4396,
-        "balanced_accuracy": 0.5255
+        "n_train": 1846,
+        "n_val": 462,
+        "n_val_positions": 78,
+        "macro_f1": 0.4288,
+        "balanced_accuracy": 0.475,
+        "accuracy": 0.5065
       }
     ]
+  },
+  "dummy_baseline_cv": {
+    "oof_macro_f1": 0.1661,
+    "oof_balanced_accuracy": 0.25,
+    "oof_accuracy": 0.4974,
+    "fold_macro_f1_mean": 0.1661,
+    "fold_macro_f1_std": 0.0004,
+    "fold_balanced_acc_mean": 0.25,
+    "fold_balanced_acc_std": 0.0,
+    "fold_accuracy_mean": 0.4974,
+    "fold_accuracy_std": 0.0016,
+    "per_class": [
+      {
+        "class": "Functional",
+        "precision": 0.4974,
+        "recall": 1.0,
+        "f1_score": 0.6644,
+        "support": 1148
+      },
+      {
+        "class": "Partially functional",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "support": 582
+      },
+      {
+        "class": "Non-functional",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "support": 493
+      },
+      {
+        "class": "Supertrans",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "support": 85
+      }
+    ],
+    "confusion_matrix": [
+      [
+        1148,
+        0,
+        0,
+        0
+      ],
+      [
+        582,
+        0,
+        0,
+        0
+      ],
+      [
+        493,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        0,
+        0,
+        0
+      ]
+    ],
+    "folds": [
+      {
+        "fold": 1,
+        "n_train": 1848,
+        "n_val": 460,
+        "n_val_positions": 77,
+        "macro_f1": 0.1662,
+        "balanced_accuracy": 0.25,
+        "accuracy": 0.4978
+      },
+      {
+        "fold": 2,
+        "n_train": 1848,
+        "n_val": 460,
+        "n_val_positions": 79,
+        "macro_f1": 0.1667,
+        "balanced_accuracy": 0.25,
+        "accuracy": 0.5
+      },
+      {
+        "fold": 3,
+        "n_train": 1848,
+        "n_val": 460,
+        "n_val_positions": 78,
+        "macro_f1": 0.1657,
+        "balanced_accuracy": 0.25,
+        "accuracy": 0.4957
+      },
+      {
+        "fold": 4,
+        "n_train": 1842,
+        "n_val": 466,
+        "n_val_positions": 79,
+        "macro_f1": 0.1662,
+        "balanced_accuracy": 0.25,
+        "accuracy": 0.4979
+      },
+      {
+        "fold": 5,
+        "n_train": 1846,
+        "n_val": 462,
+        "n_val_positions": 78,
+        "macro_f1": 0.1657,
+        "balanced_accuracy": 0.25,
+        "accuracy": 0.4957
+      }
+    ]
+  },
+  "diagnostics": {
+    "generated_at_utc": "2026-12-15T05:21:25.288850+00:00",
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_splits_per_seed": 5,
+    "total_folds_evaluated": 15,
+    "n_variants_per_seed": 2308,
+    "n_residue_positions": 391,
+    "repeated_cv_complete_features": {
+      "RandomForest": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.4323,
+            "oof_balanced_accuracy": 0.429,
+            "oof_accuracy": 0.5498,
+            "per_class": {
+              "Functional": {
+                "precision": 0.6744,
+                "recall": 0.6873,
+                "f1_score": 0.6808,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.3922,
+                "recall": 0.3969,
+                "f1_score": 0.3945,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.4917,
+                "recall": 0.4787,
+                "f1_score": 0.4851,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.1884,
+                "recall": 0.1529,
+                "f1_score": 0.1688,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                789,
+                213,
+                117,
+                29
+              ],
+              [
+                223,
+                231,
+                116,
+                12
+              ],
+              [
+                115,
+                127,
+                236,
+                15
+              ],
+              [
+                43,
+                18,
+                11,
+                13
+              ]
+            ]
+          },
+          {
+            "seed": 123,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.425,
+            "oof_balanced_accuracy": 0.4221,
+            "oof_accuracy": 0.5507,
+            "per_class": {
+              "Functional": {
+                "precision": 0.6675,
+                "recall": 0.7012,
+                "f1_score": 0.6839,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.3839,
+                "recall": 0.3608,
+                "f1_score": 0.372,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.502,
+                "recall": 0.497,
+                "f1_score": 0.4995,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.1642,
+                "recall": 0.1294,
+                "f1_score": 0.1447,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                805,
+                211,
+                103,
+                29
+              ],
+              [
+                234,
+                210,
+                127,
+                11
+              ],
+              [
+                116,
+                116,
+                245,
+                16
+              ],
+              [
+                51,
+                10,
+                13,
+                11
+              ]
+            ]
+          },
+          {
+            "seed": 2026,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.4268,
+            "oof_balanced_accuracy": 0.4252,
+            "oof_accuracy": 0.5485,
+            "per_class": {
+              "Functional": {
+                "precision": 0.6727,
+                "recall": 0.6821,
+                "f1_score": 0.6773,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.389,
+                "recall": 0.3763,
+                "f1_score": 0.3825,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.4922,
+                "recall": 0.5132,
+                "f1_score": 0.5025,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.1642,
+                "recall": 0.1294,
+                "f1_score": 0.1447,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                783,
+                213,
+                121,
+                31
+              ],
+              [
+                228,
+                219,
+                126,
+                9
+              ],
+              [
+                108,
+                116,
+                253,
+                16
+              ],
+              [
+                45,
+                15,
+                14,
+                11
+              ]
+            ]
+          }
+        ],
+        "summary": {
+          "macro_f1_mean": 0.428,
+          "macro_f1_std": 0.0031,
+          "balanced_accuracy_mean": 0.4254,
+          "balanced_accuracy_std": 0.0028,
+          "accuracy_mean": 0.5497,
+          "accuracy_std": 0.0009,
+          "per_class": {
+            "Functional": {
+              "precision_mean": 0.6715,
+              "precision_std": 0.0029,
+              "recall_mean": 0.6902,
+              "recall_std": 0.0081,
+              "f1_mean": 0.6807,
+              "f1_std": 0.0027,
+              "support": 1148
+            },
+            "Partially functional": {
+              "precision_mean": 0.3884,
+              "precision_std": 0.0034,
+              "recall_mean": 0.378,
+              "recall_std": 0.0148,
+              "f1_mean": 0.383,
+              "f1_std": 0.0092,
+              "support": 582
+            },
+            "Non-functional": {
+              "precision_mean": 0.4953,
+              "precision_std": 0.0047,
+              "recall_mean": 0.4963,
+              "recall_std": 0.0141,
+              "f1_mean": 0.4957,
+              "f1_std": 0.0076,
+              "support": 493
+            },
+            "Supertrans": {
+              "precision_mean": 0.1723,
+              "precision_std": 0.0114,
+              "recall_mean": 0.1372,
+              "recall_std": 0.0111,
+              "f1_mean": 0.1527,
+              "f1_std": 0.0114,
+              "support": 85
+            }
+          },
+          "pooled_confusion_matrix": [
+            [
+              2377,
+              637,
+              341,
+              89
+            ],
+            [
+              685,
+              660,
+              369,
+              32
+            ],
+            [
+              339,
+              359,
+              734,
+              47
+            ],
+            [
+              139,
+              43,
+              38,
+              35
+            ]
+          ]
+        }
+      },
+      "LogisticRegression": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.4235,
+            "oof_balanced_accuracy": 0.4684,
+            "oof_accuracy": 0.5017,
+            "per_class": {
+              "Functional": {
+                "precision": 0.765,
+                "recall": 0.5331,
+                "f1_score": 0.6283,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.4126,
+                "recall": 0.3814,
+                "f1_score": 0.3964,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.4733,
+                "recall": 0.5943,
+                "f1_score": 0.527,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.0883,
+                "recall": 0.3647,
+                "f1_score": 0.1422,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                612,
+                208,
+                145,
+                183
+              ],
+              [
+                131,
+                222,
+                158,
+                71
+              ],
+              [
+                31,
+                103,
+                293,
+                66
+              ],
+              [
+                26,
+                5,
+                23,
+                31
+              ]
+            ]
+          },
+          {
+            "seed": 123,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.4337,
+            "oof_balanced_accuracy": 0.4918,
+            "oof_accuracy": 0.5065,
+            "per_class": {
+              "Functional": {
+                "precision": 0.7674,
+                "recall": 0.5375,
+                "f1_score": 0.6322,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.419,
+                "recall": 0.3866,
+                "f1_score": 0.4021,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.4857,
+                "recall": 0.5842,
+                "f1_score": 0.5304,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.1043,
+                "recall": 0.4588,
+                "f1_score": 0.1699,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                617,
+                211,
+                126,
+                194
+              ],
+              [
+                126,
+                225,
+                160,
+                71
+              ],
+              [
+                37,
+                98,
+                288,
+                70
+              ],
+              [
+                24,
+                3,
+                19,
+                39
+              ]
+            ]
+          },
+          {
+            "seed": 2026,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.4333,
+            "oof_balanced_accuracy": 0.4993,
+            "oof_accuracy": 0.5039,
+            "per_class": {
+              "Functional": {
+                "precision": 0.7651,
+                "recall": 0.5305,
+                "f1_score": 0.6265,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.4165,
+                "recall": 0.3643,
+                "f1_score": 0.3886,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.4777,
+                "recall": 0.6085,
+                "f1_score": 0.5352,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.112,
+                "recall": 0.4941,
+                "f1_score": 0.1826,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                609,
+                209,
+                142,
+                188
+              ],
+              [
+                131,
+                212,
+                166,
+                73
+              ],
+              [
+                35,
+                86,
+                300,
+                72
+              ],
+              [
+                21,
+                2,
+                20,
+                42
+              ]
+            ]
+          }
+        ],
+        "summary": {
+          "macro_f1_mean": 0.4302,
+          "macro_f1_std": 0.0047,
+          "balanced_accuracy_mean": 0.4865,
+          "balanced_accuracy_std": 0.0132,
+          "accuracy_mean": 0.504,
+          "accuracy_std": 0.002,
+          "per_class": {
+            "Functional": {
+              "precision_mean": 0.7658,
+              "precision_std": 0.0011,
+              "recall_mean": 0.5337,
+              "recall_std": 0.0029,
+              "f1_mean": 0.629,
+              "f1_std": 0.0024,
+              "support": 1148
+            },
+            "Partially functional": {
+              "precision_mean": 0.416,
+              "precision_std": 0.0026,
+              "recall_mean": 0.3774,
+              "recall_std": 0.0095,
+              "f1_mean": 0.3957,
+              "f1_std": 0.0055,
+              "support": 582
+            },
+            "Non-functional": {
+              "precision_mean": 0.4789,
+              "precision_std": 0.0051,
+              "recall_mean": 0.5957,
+              "recall_std": 0.01,
+              "f1_mean": 0.5309,
+              "f1_std": 0.0034,
+              "support": 493
+            },
+            "Supertrans": {
+              "precision_mean": 0.1015,
+              "precision_std": 0.0099,
+              "recall_mean": 0.4392,
+              "recall_std": 0.0546,
+              "f1_mean": 0.1649,
+              "f1_std": 0.0169,
+              "support": 85
+            }
+          },
+          "pooled_confusion_matrix": [
+            [
+              1838,
+              628,
+              413,
+              565
+            ],
+            [
+              388,
+              659,
+              484,
+              215
+            ],
+            [
+              103,
+              287,
+              881,
+              208
+            ],
+            [
+              71,
+              10,
+              62,
+              112
+            ]
+          ]
+        }
+      },
+      "DummyMostFrequent": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.1661,
+            "oof_balanced_accuracy": 0.25,
+            "oof_accuracy": 0.4974,
+            "per_class": {
+              "Functional": {
+                "precision": 0.4974,
+                "recall": 1.0,
+                "f1_score": 0.6644,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                1148,
+                0,
+                0,
+                0
+              ],
+              [
+                582,
+                0,
+                0,
+                0
+              ],
+              [
+                493,
+                0,
+                0,
+                0
+              ],
+              [
+                85,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "seed": 123,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.1661,
+            "oof_balanced_accuracy": 0.25,
+            "oof_accuracy": 0.4974,
+            "per_class": {
+              "Functional": {
+                "precision": 0.4974,
+                "recall": 1.0,
+                "f1_score": 0.6644,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                1148,
+                0,
+                0,
+                0
+              ],
+              [
+                582,
+                0,
+                0,
+                0
+              ],
+              [
+                493,
+                0,
+                0,
+                0
+              ],
+              [
+                85,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "seed": 2026,
+            "n_oof": 2308,
+            "oof_macro_f1": 0.1661,
+            "oof_balanced_accuracy": 0.25,
+            "oof_accuracy": 0.4974,
+            "per_class": {
+              "Functional": {
+                "precision": 0.4974,
+                "recall": 1.0,
+                "f1_score": 0.6644,
+                "support": 1148
+              },
+              "Partially functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 582
+              },
+              "Non-functional": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 493
+              },
+              "Supertrans": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1_score": 0.0,
+                "support": 85
+              }
+            },
+            "confusion_matrix": [
+              [
+                1148,
+                0,
+                0,
+                0
+              ],
+              [
+                582,
+                0,
+                0,
+                0
+              ],
+              [
+                493,
+                0,
+                0,
+                0
+              ],
+              [
+                85,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "summary": {
+          "macro_f1_mean": 0.1661,
+          "macro_f1_std": 0.0,
+          "balanced_accuracy_mean": 0.25,
+          "balanced_accuracy_std": 0.0,
+          "accuracy_mean": 0.4974,
+          "accuracy_std": 0.0,
+          "per_class": {
+            "Functional": {
+              "precision_mean": 0.4974,
+              "precision_std": 0.0,
+              "recall_mean": 1.0,
+              "recall_std": 0.0,
+              "f1_mean": 0.6644,
+              "f1_std": 0.0,
+              "support": 1148
+            },
+            "Partially functional": {
+              "precision_mean": 0.0,
+              "precision_std": 0.0,
+              "recall_mean": 0.0,
+              "recall_std": 0.0,
+              "f1_mean": 0.0,
+              "f1_std": 0.0,
+              "support": 582
+            },
+            "Non-functional": {
+              "precision_mean": 0.0,
+              "precision_std": 0.0,
+              "recall_mean": 0.0,
+              "recall_std": 0.0,
+              "f1_mean": 0.0,
+              "f1_std": 0.0,
+              "support": 493
+            },
+            "Supertrans": {
+              "precision_mean": 0.0,
+              "precision_std": 0.0,
+              "recall_mean": 0.0,
+              "recall_std": 0.0,
+              "f1_mean": 0.0,
+              "f1_std": 0.0,
+              "support": 85
+            }
+          },
+          "pooled_confusion_matrix": [
+            [
+              3444,
+              0,
+              0,
+              0
+            ],
+            [
+              1746,
+              0,
+              0,
+              0
+            ],
+            [
+              1479,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "feature_ablation": {
+      "A_position_only": {
+        "label": "Config A: Position-only (position, domain)",
+        "n_features": 2,
+        "features": [
+          "position",
+          "domain"
+        ],
+        "models": {
+          "RandomForest": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4424,
+                "oof_balanced_accuracy": 0.4871,
+                "oof_accuracy": 0.5178,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6906,
+                    "recall": 0.5854,
+                    "f1_score": 0.6337,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3996,
+                    "recall": 0.3763,
+                    "f1_score": 0.3876,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4767,
+                    "recall": 0.5396,
+                    "f1_score": 0.5062,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1659,
+                    "recall": 0.4471,
+                    "f1_score": 0.242,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    672,
+                    202,
+                    137,
+                    137
+                  ],
+                  [
+                    197,
+                    219,
+                    141,
+                    25
+                  ],
+                  [
+                    81,
+                    117,
+                    266,
+                    29
+                  ],
+                  [
+                    23,
+                    10,
+                    14,
+                    38
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4268,
+                "oof_balanced_accuracy": 0.4699,
+                "oof_accuracy": 0.5013,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7085,
+                    "recall": 0.5653,
+                    "f1_score": 0.6289,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3799,
+                    "recall": 0.3694,
+                    "f1_score": 0.3746,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4241,
+                    "recall": 0.5213,
+                    "f1_score": 0.4677,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1636,
+                    "recall": 0.4235,
+                    "f1_score": 0.2361,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    649,
+                    208,
+                    167,
+                    124
+                  ],
+                  [
+                    181,
+                    215,
+                    164,
+                    22
+                  ],
+                  [
+                    61,
+                    137,
+                    257,
+                    38
+                  ],
+                  [
+                    25,
+                    6,
+                    18,
+                    36
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4338,
+                "oof_balanced_accuracy": 0.481,
+                "oof_accuracy": 0.5039,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.673,
+                    "recall": 0.5592,
+                    "f1_score": 0.6108,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.4074,
+                    "recall": 0.3969,
+                    "f1_score": 0.4021,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4606,
+                    "recall": 0.5091,
+                    "f1_score": 0.4836,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1612,
+                    "recall": 0.4588,
+                    "f1_score": 0.2385,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    642,
+                    214,
+                    145,
+                    147
+                  ],
+                  [
+                    193,
+                    231,
+                    137,
+                    21
+                  ],
+                  [
+                    93,
+                    114,
+                    251,
+                    35
+                  ],
+                  [
+                    26,
+                    8,
+                    12,
+                    39
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.4343,
+              "macro_f1_std": 0.0064,
+              "balanced_accuracy_mean": 0.4793,
+              "balanced_accuracy_std": 0.0071,
+              "accuracy_mean": 0.5077,
+              "accuracy_std": 0.0072,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.6907,
+                  "precision_std": 0.0145,
+                  "recall_mean": 0.57,
+                  "recall_std": 0.0112,
+                  "f1_mean": 0.6245,
+                  "f1_std": 0.0099,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.3956,
+                  "precision_std": 0.0116,
+                  "recall_mean": 0.3809,
+                  "recall_std": 0.0117,
+                  "f1_mean": 0.3881,
+                  "f1_std": 0.0112,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.4538,
+                  "precision_std": 0.022,
+                  "recall_mean": 0.5233,
+                  "recall_std": 0.0125,
+                  "f1_mean": 0.4858,
+                  "f1_std": 0.0158,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.1636,
+                  "precision_std": 0.0019,
+                  "recall_mean": 0.4431,
+                  "recall_std": 0.0147,
+                  "f1_mean": 0.2389,
+                  "f1_std": 0.0024,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  1963,
+                  624,
+                  449,
+                  408
+                ],
+                [
+                  571,
+                  665,
+                  442,
+                  68
+                ],
+                [
+                  235,
+                  368,
+                  774,
+                  102
+                ],
+                [
+                  74,
+                  24,
+                  44,
+                  113
+                ]
+              ]
+            }
+          },
+          "LogisticRegression": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4185,
+                "oof_balanced_accuracy": 0.4827,
+                "oof_accuracy": 0.4883,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7513,
+                    "recall": 0.5157,
+                    "f1_score": 0.6116,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3762,
+                    "recall": 0.2766,
+                    "f1_score": 0.3188,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.3868,
+                    "recall": 0.6795,
+                    "f1_score": 0.493,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1726,
+                    "recall": 0.4588,
+                    "f1_score": 0.2508,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    592,
+                    166,
+                    245,
+                    145
+                  ],
+                  [
+                    144,
+                    161,
+                    258,
+                    19
+                  ],
+                  [
+                    35,
+                    100,
+                    335,
+                    23
+                  ],
+                  [
+                    17,
+                    1,
+                    28,
+                    39
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4184,
+                "oof_balanced_accuracy": 0.4792,
+                "oof_accuracy": 0.49,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7546,
+                    "recall": 0.5331,
+                    "f1_score": 0.6248,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3896,
+                    "recall": 0.2698,
+                    "f1_score": 0.3188,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.3683,
+                    "recall": 0.6552,
+                    "f1_score": 0.4715,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1797,
+                    "recall": 0.4588,
+                    "f1_score": 0.2583,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    612,
+                    146,
+                    266,
+                    124
+                  ],
+                  [
+                    147,
+                    157,
+                    259,
+                    19
+                  ],
+                  [
+                    35,
+                    100,
+                    323,
+                    35
+                  ],
+                  [
+                    17,
+                    0,
+                    29,
+                    39
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4277,
+                "oof_balanced_accuracy": 0.4872,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7476,
+                    "recall": 0.534,
+                    "f1_score": 0.623,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.377,
+                    "recall": 0.2766,
+                    "f1_score": 0.3191,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.3891,
+                    "recall": 0.6795,
+                    "f1_score": 0.4948,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.195,
+                    "recall": 0.4588,
+                    "f1_score": 0.2737,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    613,
+                    161,
+                    248,
+                    126
+                  ],
+                  [
+                    152,
+                    161,
+                    250,
+                    19
+                  ],
+                  [
+                    38,
+                    104,
+                    335,
+                    16
+                  ],
+                  [
+                    17,
+                    1,
+                    28,
+                    39
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.4215,
+              "macro_f1_std": 0.0044,
+              "balanced_accuracy_mean": 0.483,
+              "balanced_accuracy_std": 0.0033,
+              "accuracy_mean": 0.4919,
+              "accuracy_std": 0.004,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.7512,
+                  "precision_std": 0.0029,
+                  "recall_mean": 0.5276,
+                  "recall_std": 0.0084,
+                  "f1_mean": 0.6198,
+                  "f1_std": 0.0058,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.3809,
+                  "precision_std": 0.0061,
+                  "recall_mean": 0.2743,
+                  "recall_std": 0.0032,
+                  "f1_mean": 0.3189,
+                  "f1_std": 0.0001,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.3814,
+                  "precision_std": 0.0093,
+                  "recall_mean": 0.6714,
+                  "recall_std": 0.0115,
+                  "f1_mean": 0.4864,
+                  "f1_std": 0.0106,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.1824,
+                  "precision_std": 0.0093,
+                  "recall_mean": 0.4588,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.2609,
+                  "f1_std": 0.0095,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  1817,
+                  473,
+                  759,
+                  395
+                ],
+                [
+                  443,
+                  479,
+                  767,
+                  57
+                ],
+                [
+                  108,
+                  304,
+                  993,
+                  74
+                ],
+                [
+                  51,
+                  2,
+                  85,
+                  117
+                ]
+              ]
+            }
+          },
+          "DummyMostFrequent": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.1661,
+              "macro_f1_std": 0.0,
+              "balanced_accuracy_mean": 0.25,
+              "balanced_accuracy_std": 0.0,
+              "accuracy_mean": 0.4974,
+              "accuracy_std": 0.0,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.4974,
+                  "precision_std": 0.0,
+                  "recall_mean": 1.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.6644,
+                  "f1_std": 0.0,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  3444,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1746,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1479,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  255,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "B_substitution_only": {
+        "label": "Config B: AA identity & substitution properties (excluding position/domain)",
+        "n_features": 24,
+        "features": [
+          "wt_aa",
+          "mut_aa",
+          "blosum62",
+          "grantham_distance",
+          "wt_mw",
+          "mut_mw",
+          "delta_mw",
+          "abs_delta_mw",
+          "wt_hydrophobicity",
+          "mut_hydrophobicity",
+          "delta_hydrophobicity",
+          "abs_delta_hydrophobicity",
+          "wt_polarity",
+          "mut_polarity",
+          "delta_polarity",
+          "abs_delta_polarity",
+          "wt_volume",
+          "mut_volume",
+          "delta_volume",
+          "abs_delta_volume",
+          "wt_charge",
+          "mut_charge",
+          "delta_charge",
+          "abs_delta_charge"
+        ],
+        "models": {
+          "RandomForest": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3383,
+                "oof_balanced_accuracy": 0.3727,
+                "oof_accuracy": 0.3995,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6161,
+                    "recall": 0.446,
+                    "f1_score": 0.5174,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.32,
+                    "recall": 0.2749,
+                    "f1_score": 0.2957,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4297,
+                    "recall": 0.4523,
+                    "f1_score": 0.4407,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.059,
+                    "recall": 0.3176,
+                    "f1_score": 0.0994,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    512,
+                    236,
+                    153,
+                    247
+                  ],
+                  [
+                    193,
+                    160,
+                    129,
+                    100
+                  ],
+                  [
+                    96,
+                    90,
+                    223,
+                    84
+                  ],
+                  [
+                    30,
+                    14,
+                    14,
+                    27
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3483,
+                "oof_balanced_accuracy": 0.3943,
+                "oof_accuracy": 0.4077,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6366,
+                    "recall": 0.4547,
+                    "f1_score": 0.5305,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3244,
+                    "recall": 0.2698,
+                    "f1_score": 0.2946,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4404,
+                    "recall": 0.4645,
+                    "f1_score": 0.4521,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0682,
+                    "recall": 0.3882,
+                    "f1_score": 0.116,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    522,
+                    223,
+                    148,
+                    255
+                  ],
+                  [
+                    184,
+                    157,
+                    133,
+                    108
+                  ],
+                  [
+                    87,
+                    89,
+                    229,
+                    88
+                  ],
+                  [
+                    27,
+                    15,
+                    10,
+                    33
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3499,
+                "oof_balanced_accuracy": 0.3918,
+                "oof_accuracy": 0.4181,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6344,
+                    "recall": 0.4791,
+                    "f1_score": 0.5459,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3304,
+                    "recall": 0.2543,
+                    "f1_score": 0.2874,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4247,
+                    "recall": 0.4807,
+                    "f1_score": 0.451,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.069,
+                    "recall": 0.3529,
+                    "f1_score": 0.1154,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    550,
+                    204,
+                    165,
+                    229
+                  ],
+                  [
+                    189,
+                    148,
+                    144,
+                    101
+                  ],
+                  [
+                    100,
+                    81,
+                    237,
+                    75
+                  ],
+                  [
+                    28,
+                    15,
+                    12,
+                    30
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.3455,
+              "macro_f1_std": 0.0051,
+              "balanced_accuracy_mean": 0.3863,
+              "balanced_accuracy_std": 0.0096,
+              "accuracy_mean": 0.4084,
+              "accuracy_std": 0.0076,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.629,
+                  "precision_std": 0.0092,
+                  "recall_mean": 0.4599,
+                  "recall_std": 0.014,
+                  "f1_mean": 0.5313,
+                  "f1_std": 0.0116,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.3249,
+                  "precision_std": 0.0043,
+                  "recall_mean": 0.2663,
+                  "recall_std": 0.0088,
+                  "f1_mean": 0.2926,
+                  "f1_std": 0.0037,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.4316,
+                  "precision_std": 0.0065,
+                  "recall_mean": 0.4658,
+                  "recall_std": 0.0116,
+                  "f1_mean": 0.4479,
+                  "f1_std": 0.0051,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.0654,
+                  "precision_std": 0.0045,
+                  "recall_mean": 0.3529,
+                  "recall_std": 0.0288,
+                  "f1_mean": 0.1103,
+                  "f1_std": 0.0077,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  1584,
+                  663,
+                  466,
+                  731
+                ],
+                [
+                  566,
+                  465,
+                  406,
+                  309
+                ],
+                [
+                  283,
+                  260,
+                  689,
+                  247
+                ],
+                [
+                  85,
+                  44,
+                  36,
+                  90
+                ]
+              ]
+            }
+          },
+          "LogisticRegression": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3306,
+                "oof_balanced_accuracy": 0.3909,
+                "oof_accuracy": 0.3739,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6243,
+                    "recall": 0.385,
+                    "f1_score": 0.4763,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3174,
+                    "recall": 0.2509,
+                    "f1_score": 0.2802,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.427,
+                    "recall": 0.4807,
+                    "f1_score": 0.4523,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.065,
+                    "recall": 0.4471,
+                    "f1_score": 0.1134,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    442,
+                    219,
+                    162,
+                    325
+                  ],
+                  [
+                    168,
+                    146,
+                    143,
+                    125
+                  ],
+                  [
+                    76,
+                    83,
+                    237,
+                    97
+                  ],
+                  [
+                    22,
+                    12,
+                    13,
+                    38
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3209,
+                "oof_balanced_accuracy": 0.3789,
+                "oof_accuracy": 0.3588,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.606,
+                    "recall": 0.3537,
+                    "f1_score": 0.4466,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3103,
+                    "recall": 0.2474,
+                    "f1_score": 0.2753,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4291,
+                    "recall": 0.4909,
+                    "f1_score": 0.4579,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.059,
+                    "recall": 0.4235,
+                    "f1_score": 0.1036,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    406,
+                    231,
+                    161,
+                    350
+                  ],
+                  [
+                    164,
+                    144,
+                    149,
+                    125
+                  ],
+                  [
+                    73,
+                    79,
+                    242,
+                    99
+                  ],
+                  [
+                    27,
+                    10,
+                    12,
+                    36
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.3273,
+                "oof_balanced_accuracy": 0.3886,
+                "oof_accuracy": 0.3718,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6312,
+                    "recall": 0.3876,
+                    "f1_score": 0.4803,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3181,
+                    "recall": 0.2268,
+                    "f1_score": 0.2648,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4226,
+                    "recall": 0.4929,
+                    "f1_score": 0.4551,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.062,
+                    "recall": 0.4471,
+                    "f1_score": 0.1089,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    445,
+                    193,
+                    170,
+                    340
+                  ],
+                  [
+                    161,
+                    132,
+                    151,
+                    138
+                  ],
+                  [
+                    74,
+                    79,
+                    243,
+                    97
+                  ],
+                  [
+                    25,
+                    11,
+                    11,
+                    38
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.3263,
+              "macro_f1_std": 0.004,
+              "balanced_accuracy_mean": 0.3861,
+              "balanced_accuracy_std": 0.0052,
+              "accuracy_mean": 0.3682,
+              "accuracy_std": 0.0067,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.6205,
+                  "precision_std": 0.0106,
+                  "recall_mean": 0.3754,
+                  "recall_std": 0.0154,
+                  "f1_mean": 0.4677,
+                  "f1_std": 0.015,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.3153,
+                  "precision_std": 0.0035,
+                  "recall_mean": 0.2417,
+                  "recall_std": 0.0106,
+                  "f1_mean": 0.2734,
+                  "f1_std": 0.0064,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.4262,
+                  "precision_std": 0.0027,
+                  "recall_mean": 0.4882,
+                  "recall_std": 0.0053,
+                  "f1_mean": 0.4551,
+                  "f1_std": 0.0023,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.062,
+                  "precision_std": 0.0024,
+                  "recall_mean": 0.4392,
+                  "recall_std": 0.0111,
+                  "f1_mean": 0.1086,
+                  "f1_std": 0.004,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  1293,
+                  643,
+                  493,
+                  1015
+                ],
+                [
+                  493,
+                  422,
+                  443,
+                  388
+                ],
+                [
+                  223,
+                  241,
+                  722,
+                  293
+                ],
+                [
+                  74,
+                  33,
+                  36,
+                  112
+                ]
+              ]
+            }
+          },
+          "DummyMostFrequent": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.1661,
+              "macro_f1_std": 0.0,
+              "balanced_accuracy_mean": 0.25,
+              "balanced_accuracy_std": 0.0,
+              "accuracy_mean": 0.4974,
+              "accuracy_std": 0.0,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.4974,
+                  "precision_std": 0.0,
+                  "recall_mean": 1.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.6644,
+                  "f1_std": 0.0,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  3444,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1746,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1479,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  255,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "C_complete": {
+        "label": "Config C: Complete feature set",
+        "n_features": 26,
+        "features": [
+          "wt_aa",
+          "mut_aa",
+          "domain",
+          "position",
+          "blosum62",
+          "grantham_distance",
+          "wt_mw",
+          "mut_mw",
+          "delta_mw",
+          "abs_delta_mw",
+          "wt_hydrophobicity",
+          "mut_hydrophobicity",
+          "delta_hydrophobicity",
+          "abs_delta_hydrophobicity",
+          "wt_polarity",
+          "mut_polarity",
+          "delta_polarity",
+          "abs_delta_polarity",
+          "wt_volume",
+          "mut_volume",
+          "delta_volume",
+          "abs_delta_volume",
+          "wt_charge",
+          "mut_charge",
+          "delta_charge",
+          "abs_delta_charge"
+        ],
+        "models": {
+          "RandomForest": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4323,
+                "oof_balanced_accuracy": 0.429,
+                "oof_accuracy": 0.5498,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6744,
+                    "recall": 0.6873,
+                    "f1_score": 0.6808,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3922,
+                    "recall": 0.3969,
+                    "f1_score": 0.3945,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4917,
+                    "recall": 0.4787,
+                    "f1_score": 0.4851,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1884,
+                    "recall": 0.1529,
+                    "f1_score": 0.1688,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    789,
+                    213,
+                    117,
+                    29
+                  ],
+                  [
+                    223,
+                    231,
+                    116,
+                    12
+                  ],
+                  [
+                    115,
+                    127,
+                    236,
+                    15
+                  ],
+                  [
+                    43,
+                    18,
+                    11,
+                    13
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.425,
+                "oof_balanced_accuracy": 0.4221,
+                "oof_accuracy": 0.5507,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6675,
+                    "recall": 0.7012,
+                    "f1_score": 0.6839,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.3839,
+                    "recall": 0.3608,
+                    "f1_score": 0.372,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.502,
+                    "recall": 0.497,
+                    "f1_score": 0.4995,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1642,
+                    "recall": 0.1294,
+                    "f1_score": 0.1447,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    805,
+                    211,
+                    103,
+                    29
+                  ],
+                  [
+                    234,
+                    210,
+                    127,
+                    11
+                  ],
+                  [
+                    116,
+                    116,
+                    245,
+                    16
+                  ],
+                  [
+                    51,
+                    10,
+                    13,
+                    11
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4268,
+                "oof_balanced_accuracy": 0.4252,
+                "oof_accuracy": 0.5485,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.6727,
+                    "recall": 0.6821,
+                    "f1_score": 0.6773,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.389,
+                    "recall": 0.3763,
+                    "f1_score": 0.3825,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4922,
+                    "recall": 0.5132,
+                    "f1_score": 0.5025,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1642,
+                    "recall": 0.1294,
+                    "f1_score": 0.1447,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    783,
+                    213,
+                    121,
+                    31
+                  ],
+                  [
+                    228,
+                    219,
+                    126,
+                    9
+                  ],
+                  [
+                    108,
+                    116,
+                    253,
+                    16
+                  ],
+                  [
+                    45,
+                    15,
+                    14,
+                    11
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.428,
+              "macro_f1_std": 0.0031,
+              "balanced_accuracy_mean": 0.4254,
+              "balanced_accuracy_std": 0.0028,
+              "accuracy_mean": 0.5497,
+              "accuracy_std": 0.0009,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.6715,
+                  "precision_std": 0.0029,
+                  "recall_mean": 0.6902,
+                  "recall_std": 0.0081,
+                  "f1_mean": 0.6807,
+                  "f1_std": 0.0027,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.3884,
+                  "precision_std": 0.0034,
+                  "recall_mean": 0.378,
+                  "recall_std": 0.0148,
+                  "f1_mean": 0.383,
+                  "f1_std": 0.0092,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.4953,
+                  "precision_std": 0.0047,
+                  "recall_mean": 0.4963,
+                  "recall_std": 0.0141,
+                  "f1_mean": 0.4957,
+                  "f1_std": 0.0076,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.1723,
+                  "precision_std": 0.0114,
+                  "recall_mean": 0.1372,
+                  "recall_std": 0.0111,
+                  "f1_mean": 0.1527,
+                  "f1_std": 0.0114,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  2377,
+                  637,
+                  341,
+                  89
+                ],
+                [
+                  685,
+                  660,
+                  369,
+                  32
+                ],
+                [
+                  339,
+                  359,
+                  734,
+                  47
+                ],
+                [
+                  139,
+                  43,
+                  38,
+                  35
+                ]
+              ]
+            }
+          },
+          "LogisticRegression": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4235,
+                "oof_balanced_accuracy": 0.4684,
+                "oof_accuracy": 0.5017,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.765,
+                    "recall": 0.5331,
+                    "f1_score": 0.6283,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.4126,
+                    "recall": 0.3814,
+                    "f1_score": 0.3964,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4733,
+                    "recall": 0.5943,
+                    "f1_score": 0.527,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0883,
+                    "recall": 0.3647,
+                    "f1_score": 0.1422,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    612,
+                    208,
+                    145,
+                    183
+                  ],
+                  [
+                    131,
+                    222,
+                    158,
+                    71
+                  ],
+                  [
+                    31,
+                    103,
+                    293,
+                    66
+                  ],
+                  [
+                    26,
+                    5,
+                    23,
+                    31
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4337,
+                "oof_balanced_accuracy": 0.4918,
+                "oof_accuracy": 0.5065,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7674,
+                    "recall": 0.5375,
+                    "f1_score": 0.6322,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.419,
+                    "recall": 0.3866,
+                    "f1_score": 0.4021,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4857,
+                    "recall": 0.5842,
+                    "f1_score": 0.5304,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.1043,
+                    "recall": 0.4588,
+                    "f1_score": 0.1699,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    617,
+                    211,
+                    126,
+                    194
+                  ],
+                  [
+                    126,
+                    225,
+                    160,
+                    71
+                  ],
+                  [
+                    37,
+                    98,
+                    288,
+                    70
+                  ],
+                  [
+                    24,
+                    3,
+                    19,
+                    39
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.4333,
+                "oof_balanced_accuracy": 0.4993,
+                "oof_accuracy": 0.5039,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.7651,
+                    "recall": 0.5305,
+                    "f1_score": 0.6265,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.4165,
+                    "recall": 0.3643,
+                    "f1_score": 0.3886,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.4777,
+                    "recall": 0.6085,
+                    "f1_score": 0.5352,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.112,
+                    "recall": 0.4941,
+                    "f1_score": 0.1826,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    609,
+                    209,
+                    142,
+                    188
+                  ],
+                  [
+                    131,
+                    212,
+                    166,
+                    73
+                  ],
+                  [
+                    35,
+                    86,
+                    300,
+                    72
+                  ],
+                  [
+                    21,
+                    2,
+                    20,
+                    42
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.4302,
+              "macro_f1_std": 0.0047,
+              "balanced_accuracy_mean": 0.4865,
+              "balanced_accuracy_std": 0.0132,
+              "accuracy_mean": 0.504,
+              "accuracy_std": 0.002,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.7658,
+                  "precision_std": 0.0011,
+                  "recall_mean": 0.5337,
+                  "recall_std": 0.0029,
+                  "f1_mean": 0.629,
+                  "f1_std": 0.0024,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.416,
+                  "precision_std": 0.0026,
+                  "recall_mean": 0.3774,
+                  "recall_std": 0.0095,
+                  "f1_mean": 0.3957,
+                  "f1_std": 0.0055,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.4789,
+                  "precision_std": 0.0051,
+                  "recall_mean": 0.5957,
+                  "recall_std": 0.01,
+                  "f1_mean": 0.5309,
+                  "f1_std": 0.0034,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.1015,
+                  "precision_std": 0.0099,
+                  "recall_mean": 0.4392,
+                  "recall_std": 0.0546,
+                  "f1_mean": 0.1649,
+                  "f1_std": 0.0169,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  1838,
+                  628,
+                  413,
+                  565
+                ],
+                [
+                  388,
+                  659,
+                  484,
+                  215
+                ],
+                [
+                  103,
+                  287,
+                  881,
+                  208
+                ],
+                [
+                  71,
+                  10,
+                  62,
+                  112
+                ]
+              ]
+            }
+          },
+          "DummyMostFrequent": {
+            "per_seed": [
+              {
+                "seed": 42,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 123,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              {
+                "seed": 2026,
+                "n_oof": 2308,
+                "oof_macro_f1": 0.1661,
+                "oof_balanced_accuracy": 0.25,
+                "oof_accuracy": 0.4974,
+                "per_class": {
+                  "Functional": {
+                    "precision": 0.4974,
+                    "recall": 1.0,
+                    "f1_score": 0.6644,
+                    "support": 1148
+                  },
+                  "Partially functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 582
+                  },
+                  "Non-functional": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 493
+                  },
+                  "Supertrans": {
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0,
+                    "support": 85
+                  }
+                },
+                "confusion_matrix": [
+                  [
+                    1148,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    582,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    493,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    85,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "summary": {
+              "macro_f1_mean": 0.1661,
+              "macro_f1_std": 0.0,
+              "balanced_accuracy_mean": 0.25,
+              "balanced_accuracy_std": 0.0,
+              "accuracy_mean": 0.4974,
+              "accuracy_std": 0.0,
+              "per_class": {
+                "Functional": {
+                  "precision_mean": 0.4974,
+                  "precision_std": 0.0,
+                  "recall_mean": 1.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.6644,
+                  "f1_std": 0.0,
+                  "support": 1148
+                },
+                "Partially functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 582
+                },
+                "Non-functional": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 493
+                },
+                "Supertrans": {
+                  "precision_mean": 0.0,
+                  "precision_std": 0.0,
+                  "recall_mean": 0.0,
+                  "recall_std": 0.0,
+                  "f1_mean": 0.0,
+                  "f1_std": 0.0,
+                  "support": 85
+                }
+              },
+              "pooled_confusion_matrix": [
+                [
+                  3444,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1746,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1479,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  255,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "error_analysis_rf_pooled": {
+      "model": "RandomForest",
+      "config": "C_complete",
+      "total_oof_predictions": 6924,
+      "class_order": [
+        "Functional",
+        "Partially functional",
+        "Non-functional",
+        "Supertrans"
+      ],
+      "pooled_confusion_matrix": [
+        [
+          2377,
+          637,
+          341,
+          89
+        ],
+        [
+          685,
+          660,
+          369,
+          32
+        ],
+        [
+          339,
+          359,
+          734,
+          47
+        ],
+        [
+          139,
+          43,
+          38,
+          35
+        ]
+      ],
+      "row_normalized_rates": [
+        [
+          0.6902,
+          0.185,
+          0.099,
+          0.0258
+        ],
+        [
+          0.3923,
+          0.378,
+          0.2113,
+          0.0183
+        ],
+        [
+          0.2292,
+          0.2427,
+          0.4963,
+          0.0318
+        ],
+        [
+          0.5451,
+          0.1686,
+          0.149,
+          0.1373
+        ]
+      ],
+      "top_confusions": [
+        {
+          "actual": "Partially functional",
+          "predicted": "Functional",
+          "pooled_count": 685,
+          "rate_of_actual": 0.3923
+        },
+        {
+          "actual": "Functional",
+          "predicted": "Partially functional",
+          "pooled_count": 637,
+          "rate_of_actual": 0.185
+        },
+        {
+          "actual": "Partially functional",
+          "predicted": "Non-functional",
+          "pooled_count": 369,
+          "rate_of_actual": 0.2113
+        },
+        {
+          "actual": "Non-functional",
+          "predicted": "Partially functional",
+          "pooled_count": 359,
+          "rate_of_actual": 0.2427
+        },
+        {
+          "actual": "Functional",
+          "predicted": "Non-functional",
+          "pooled_count": 341,
+          "rate_of_actual": 0.099
+        },
+        {
+          "actual": "Non-functional",
+          "predicted": "Functional",
+          "pooled_count": 339,
+          "rate_of_actual": 0.2292
+        }
+      ]
+    },
+    "validation_permutation_importance_rf": {
+      "scoring": "f1_macro",
+      "evaluated_on": "held-out validation folds only (3 seeds x 5 folds = 15 folds)",
+      "n_repeats_per_fold": 10,
+      "features_ranked": [
+        {
+          "feature": "domain",
+          "mean_importance_macro_f1": 0.12883,
+          "std_importance_macro_f1": 0.02074
+        },
+        {
+          "feature": "position",
+          "mean_importance_macro_f1": 0.04155,
+          "std_importance_macro_f1": 0.01848
+        },
+        {
+          "feature": "delta_charge",
+          "mean_importance_macro_f1": -0.00017,
+          "std_importance_macro_f1": 0.00243
+        },
+        {
+          "feature": "mut_charge",
+          "mean_importance_macro_f1": -0.00053,
+          "std_importance_macro_f1": 0.00117
+        },
+        {
+          "feature": "mut_hydrophobicity",
+          "mean_importance_macro_f1": -0.00063,
+          "std_importance_macro_f1": 0.0032
+        },
+        {
+          "feature": "mut_volume",
+          "mean_importance_macro_f1": -0.00082,
+          "std_importance_macro_f1": 0.00396
+        },
+        {
+          "feature": "wt_charge",
+          "mean_importance_macro_f1": -0.00088,
+          "std_importance_macro_f1": 0.00144
+        },
+        {
+          "feature": "mut_mw",
+          "mean_importance_macro_f1": -0.00118,
+          "std_importance_macro_f1": 0.00321
+        },
+        {
+          "feature": "blosum62",
+          "mean_importance_macro_f1": -0.00127,
+          "std_importance_macro_f1": 0.00198
+        },
+        {
+          "feature": "mut_polarity",
+          "mean_importance_macro_f1": -0.0013,
+          "std_importance_macro_f1": 0.00237
+        },
+        {
+          "feature": "abs_delta_hydrophobicity",
+          "mean_importance_macro_f1": -0.00141,
+          "std_importance_macro_f1": 0.00283
+        },
+        {
+          "feature": "delta_volume",
+          "mean_importance_macro_f1": -0.00145,
+          "std_importance_macro_f1": 0.00463
+        },
+        {
+          "feature": "abs_delta_charge",
+          "mean_importance_macro_f1": -0.00149,
+          "std_importance_macro_f1": 0.00172
+        },
+        {
+          "feature": "delta_polarity",
+          "mean_importance_macro_f1": -0.00165,
+          "std_importance_macro_f1": 0.00399
+        },
+        {
+          "feature": "wt_hydrophobicity",
+          "mean_importance_macro_f1": -0.00173,
+          "std_importance_macro_f1": 0.004
+        },
+        {
+          "feature": "abs_delta_polarity",
+          "mean_importance_macro_f1": -0.00181,
+          "std_importance_macro_f1": 0.003
+        },
+        {
+          "feature": "delta_hydrophobicity",
+          "mean_importance_macro_f1": -0.00218,
+          "std_importance_macro_f1": 0.00379
+        },
+        {
+          "feature": "wt_polarity",
+          "mean_importance_macro_f1": -0.00222,
+          "std_importance_macro_f1": 0.00303
+        },
+        {
+          "feature": "abs_delta_mw",
+          "mean_importance_macro_f1": -0.00248,
+          "std_importance_macro_f1": 0.00405
+        },
+        {
+          "feature": "grantham_distance",
+          "mean_importance_macro_f1": -0.00266,
+          "std_importance_macro_f1": 0.00374
+        },
+        {
+          "feature": "delta_mw",
+          "mean_importance_macro_f1": -0.00269,
+          "std_importance_macro_f1": 0.0035
+        },
+        {
+          "feature": "abs_delta_volume",
+          "mean_importance_macro_f1": -0.00287,
+          "std_importance_macro_f1": 0.00339
+        },
+        {
+          "feature": "wt_volume",
+          "mean_importance_macro_f1": -0.00314,
+          "std_importance_macro_f1": 0.0038
+        },
+        {
+          "feature": "mut_aa",
+          "mean_importance_macro_f1": -0.0032,
+          "std_importance_macro_f1": 0.0022
+        },
+        {
+          "feature": "wt_mw",
+          "mean_importance_macro_f1": -0.0032,
+          "std_importance_macro_f1": 0.00398
+        },
+        {
+          "feature": "wt_aa",
+          "mean_importance_macro_f1": -0.00505,
+          "std_importance_macro_f1": 0.00403
+        }
+      ]
+    }
   }
 }

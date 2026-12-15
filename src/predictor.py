@@ -104,10 +104,10 @@ def predict_variant(aa_change: object) -> Dict[str, object]:
     proba_arr = pipeline.predict_proba(input_df)[0]
     proba_map = {str(cls): float(p) for cls, p in zip(pipeline.classes_, proba_arr)}
 
-    probabilities = [
+    class_scores = [
         {
             "class": cls,
-            "probability": round(proba_map.get(cls, 0.0), 4),
+            "score": round(proba_map.get(cls, 0.0), 4),
             "percent": round(proba_map.get(cls, 0.0) * 100.0, 1),
         }
         for cls in class_order
@@ -132,8 +132,13 @@ def predict_variant(aa_change: object) -> Dict[str, object]:
         },
         "features": features,
         "predicted_class": predicted_class,
-        "predicted_probability": round(proba_map.get(predicted_class, 0.0), 4),
-        "probabilities": probabilities,
+        "predicted_score": round(proba_map.get(predicted_class, 0.0), 4),
+        "class_scores": class_scores,
+        "score_note": (
+            "Model output scores come from uncalibrated Random Forest predict_proba "
+            "(ensemble class-vote proportions). They have not been calibrated and are "
+            "not probabilities of biological function or clinical confidence."
+        ),
         "nci_reference": corpus_info,
         "model_name": metadata.get("model_name", "RandomForestClassifier"),
         "disclaimer": RESEARCH_PREDICTION_DISCLAIMER,

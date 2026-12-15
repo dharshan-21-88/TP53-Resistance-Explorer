@@ -21,6 +21,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -46,6 +47,10 @@ MODEL_PATH = MODELS_DIR / "tp53_rf_pipeline.joblib"
 METADATA_PATH = MODELS_DIR / "model_metadata.json"
 REPORT_PATH = PROJECT_ROOT / "reports" / "model_evaluation.md"
 
+CV_SPLITS = 5
+CV_SHUFFLE = True
+CV_RANDOM_STATE = 42
+
 CLASS_ORDER: List[str] = [
     "Functional",
     "Partially functional",
@@ -62,6 +67,15 @@ def build_preprocessor() -> ColumnTransformer:
             ("num", StandardScaler(), NUMERIC_FEATURES),
         ],
         remainder="drop",
+    )
+
+
+def build_cv_splitter() -> StratifiedGroupKFold:
+    """Create reproducible shuffled residue-grouped 5-fold cross-validator."""
+    return StratifiedGroupKFold(
+        n_splits=CV_SPLITS,
+        shuffle=CV_SHUFFLE,
+        random_state=CV_RANDOM_STATE,
     )
 
 
@@ -108,6 +122,7 @@ def evaluate_model_cv(
                 "balanced_accuracy": round(
                     float(balanced_accuracy_score(y.iloc[val_idx], preds)), 4
                 ),
+                "accuracy": round(float(accuracy_score(y.iloc[val_idx], preds)), 4),
             }
         )
 
@@ -144,6 +159,8 @@ def evaluate_model_cv(
         "fold_balanced_acc_std": round(
             float(np.std([f["balanced_accuracy"] for f in fold_metrics])), 4
         ),
+        "fold_accuracy_mean": round(float(np.mean([f["accuracy"] for f in fold_metrics])), 4),
+        "fold_accuracy_std": round(float(np.std([f["accuracy"] for f in fold_metrics])), 4),
         "per_class": per_class,
         "confusion_matrix": cm,
         "folds": fold_metrics,
@@ -161,7 +178,7 @@ def main() -> None:
     y = df["TransactivationClass"].copy()
     groups = df["position"].copy()
 
-    cv = StratifiedGroupKFold(n_splits=5)
+    cv = build_cv_splitter()
 
     rf_metrics = evaluate_model_cv(
         lambda: RandomForestClassifier(
@@ -182,6 +199,14 @@ def main() -> None:
             class_weight="balanced",
             random_state=42,
         ),
+        X,
+        y,
+        groups,
+        cv,
+    )
+
+    dummy_metrics = evaluate_model_cv(
+        lambda: DummyClassifier(strategy="most_frequent"),
         X,
         y,
         groups,
@@ -215,6 +240,14 @@ def main() -> None:
             "class_weight": "balanced_subsample",
             "random_state": 42,
         },
+        "score_calibration": {
+            "calibrated": False,
+            "description": (
+                "Random Forest predict_proba outputs represent uncalibrated ensemble "
+                "class-vote proportions, not calibrated probabilities of biological "
+                "function or clinical confidence."
+            ),
+        },
         "trained_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": {
             "path": "data/processed/tp53_functional_dataset.csv",
@@ -222,38 +255,59 @@ def main() -> None:
             "n_residue_positions": int(groups.nunique()),
             "class_order": CLASS_ORDER,
             "class_counts": {cls: int((y == cls).sum()) for cls in CLASS_ORDER},
+            "label_provenance": (
+                "TransactivationClass labels are derived from Ishioka yeast promoter "
+                "reporter assays in NCI TP53 MutationView r21, not absolute biological truth."
+            ),
         },
         "feature_columns": FEATURE_COLUMNS,
         "categorical_features": CATEGORICAL_FEATURES,
         "numeric_features": NUMERIC_FEATURES,
         "validation": {
             "strategy": "StratifiedGroupKFold",
-            "n_splits": 5,
+            "n_splits": CV_SPLITS,
+            "shuffle": CV_SHUFFLE,
+            "random_state": CV_RANDOM_STATE,
             "group_column": "position",
             "zero_residue_overlap_verified": True,
+            "independent_external_test_set": False,
+            "limitations": [
+                "No independent external test set was used; all metrics reflect 5-fold grouped cross-validation on the 2,308-variant NCI corpus.",
+                "Labels are yeast transactivation assay classifications, not absolute biological truth or clinical drug-resistance measurements.",
+            ],
         },
         "random_forest_cv": rf_metrics,
         "logistic_regression_cv": lr_metrics,
+        "dummy_baseline_cv": dummy_metrics,
     }
 
     METADATA_PATH.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
-    # Write concise evaluation markdown summary
+    # Write detailed evaluation markdown summary
     report_lines = [
         "# Model Evaluation Report (Residue-Grouped 5-Fold CV)",
         "",
         f"- **Dataset:** `{len(df):,}` unique labelled canonical missense variants across `{groups.nunique()}` residue positions.",
-        "- **Validation:** `StratifiedGroupKFold(n_splits=5)` grouped by `position` (zero residue-position overlap verified across all 5 folds).",
-        "- **Preprocessing:** `OneHotEncoder` + `StandardScaler` fit strictly inside each fold.",
+        f"- **Validation strategy:** `StratifiedGroupKFold(n_splits={CV_SPLITS}, shuffle={CV_SHUFFLE}, random_state={CV_RANDOM_STATE})` grouped by `position` (zero residue-position overlap verified across all 5 folds).",
+        "- **Preprocessing:** `OneHotEncoder(handle_unknown='ignore')` + `StandardScaler()` fit strictly inside each training fold.",
+        "- **Rationale for shuffling:** Because `tp53_functional_dataset.csv` is sorted in ascending order by `position`, `shuffle=True` with `random_state=42` removes input-order dependence when assigning residue groups to folds while keeping splits reproducible.",
         "",
-        "## Model Comparison (Out-of-Fold Evaluation)",
+        "## 1. Model Comparison (Out-of-Fold Evaluation)",
         "",
-        "| Model | Macro-F1 | Balanced Accuracy | Overall Accuracy |",
-        "| --- | ---: | ---: | ---: |",
-        f"| **Random Forest** (`n_estimators=300`, `balanced_subsample`) | {rf_metrics['oof_macro_f1']:.4f} | {rf_metrics['oof_balanced_accuracy']:.4f} | {rf_metrics['oof_accuracy']:.4f} |",
-        f"| Logistic Regression (`max_iter=1000`, `balanced`) | {lr_metrics['oof_macro_f1']:.4f} | {lr_metrics['oof_balanced_accuracy']:.4f} | {lr_metrics['oof_accuracy']:.4f} |",
+        "| Model | Macro-F1 | Balanced Accuracy | Overall Accuracy | Fold Macro-F1 (Mean ± SD) |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        f"| **Random Forest** (`n_estimators=300`, `balanced_subsample`) | {rf_metrics['oof_macro_f1']:.4f} | {rf_metrics['oof_balanced_accuracy']:.4f} | {rf_metrics['oof_accuracy']:.4f} | {rf_metrics['fold_macro_f1_mean']:.4f} ± {rf_metrics['fold_macro_f1_std']:.4f} |",
+        f"| Logistic Regression (`max_iter=1000`, `balanced`) | {lr_metrics['oof_macro_f1']:.4f} | {lr_metrics['oof_balanced_accuracy']:.4f} | {lr_metrics['oof_accuracy']:.4f} | {lr_metrics['fold_macro_f1_mean']:.4f} ± {lr_metrics['fold_macro_f1_std']:.4f} |",
+        f"| DummyClassifier (`most_frequent` baseline) | {dummy_metrics['oof_macro_f1']:.4f} | {dummy_metrics['oof_balanced_accuracy']:.4f} | {dummy_metrics['oof_accuracy']:.4f} | {dummy_metrics['fold_macro_f1_mean']:.4f} ± {dummy_metrics['fold_macro_f1_std']:.4f} |",
         "",
-        "## Random Forest Per-Class Performance (Out-of-Fold)",
+        "### Honest Interpretation",
+        "",
+        "- Both Random Forest and Logistic Regression outperform the trivial most-frequent-class `DummyClassifier` on macro-F1 and balanced accuracy, showing that sequence and physicochemical features contain measurable signal on previously unseen residue positions.",
+        "- However, beating a majority-class baseline does **not** make these models reliable predictors: out-of-fold macro-F1 remains below `0.45` and balanced accuracy below `0.50`, with particular weakness on minority `Supertrans` (`n=85`) and intermediate `Partially functional` (`n=582`) variants.",
+        "",
+        "## 2. Per-Class Performance (Out-of-Fold)",
+        "",
+        "### Random Forest",
         "",
         "| Class | Precision | Recall | F1 | Support |",
         "| --- | ---: | ---: | ---: | ---: |",
@@ -262,8 +316,43 @@ def main() -> None:
         report_lines.append(
             f"| {row['class']} | {row['precision']:.4f} | {row['recall']:.4f} | {row['f1_score']:.4f} | {row['support']} |"
         )
+
     report_lines.extend(
         [
+            "",
+            "### Logistic Regression",
+            "",
+            "| Class | Precision | Recall | F1 | Support |",
+            "| --- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for row in lr_metrics["per_class"]:
+        report_lines.append(
+            f"| {row['class']} | {row['precision']:.4f} | {row['recall']:.4f} | {row['f1_score']:.4f} | {row['support']} |"
+        )
+
+    report_lines.extend(
+        [
+            "",
+            "## 3. Fold-Level Variation (Random Forest)",
+            "",
+            "| Fold | Train Variants | Val Variants | Val Residue Positions | Macro-F1 | Balanced Accuracy | Overall Accuracy |",
+            "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for f in rf_metrics["folds"]:
+        report_lines.append(
+            f"| {f['fold']} | {f['n_train']} | {f['n_val']} | {f['n_val_positions']} | {f['macro_f1']:.4f} | {f['balanced_accuracy']:.4f} | {f['accuracy']:.4f} |"
+        )
+
+    report_lines.extend(
+        [
+            "",
+            "## 4. Methodological Scope & Limitations",
+            "",
+            "- **No independent external test set:** All evaluation metrics come from 5-fold grouped cross-validation on the same `2,308`-variant NCI TP53 corpus; generalization to external datasets is not tested.",
+            "- **Assay-derived labels, not absolute biological truth:** `TransactivationClass` reflects Ishioka yeast promoter transactivation reporter assays, not human physiological function or drug resistance.",
+            "- **Uncalibrated model scores:** Random Forest `predict_proba` outputs are uncalibrated tree-vote proportions and should not be interpreted as calibrated biological probabilities or clinical confidence.",
             "",
             "## Saved Artifacts",
             "",
@@ -275,8 +364,9 @@ def main() -> None:
 
     print(f"Saved model: {MODEL_PATH}")
     print(f"Saved metadata: {METADATA_PATH}")
-    print(f"Random Forest OOF -> Macro-F1: {rf_metrics['oof_macro_f1']:.4f}, Balanced Acc: {rf_metrics['oof_balanced_accuracy']:.4f}")
-    print(f"Logistic Regression OOF -> Macro-F1: {lr_metrics['oof_macro_f1']:.4f}, Balanced Acc: {lr_metrics['oof_balanced_accuracy']:.4f}")
+    print(f"Random Forest OOF -> Macro-F1: {rf_metrics['oof_macro_f1']:.4f}, Balanced Acc: {rf_metrics['oof_balanced_accuracy']:.4f}, Acc: {rf_metrics['oof_accuracy']:.4f}")
+    print(f"Logistic Regression OOF -> Macro-F1: {lr_metrics['oof_macro_f1']:.4f}, Balanced Acc: {lr_metrics['oof_balanced_accuracy']:.4f}, Acc: {lr_metrics['oof_accuracy']:.4f}")
+    print(f"DummyClassifier OOF -> Macro-F1: {dummy_metrics['oof_macro_f1']:.4f}, Balanced Acc: {dummy_metrics['oof_balanced_accuracy']:.4f}, Acc: {dummy_metrics['oof_accuracy']:.4f}")
 
 
 if __name__ == "__main__":

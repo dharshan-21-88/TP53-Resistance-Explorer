@@ -44,7 +44,8 @@ def test_api_predict_valid_and_invalid():
         "Non-functional",
         "Supertrans",
     }
-    assert len(payload["probabilities"]) == 4
+    assert len(payload["class_scores"]) == 4
+    assert "score_note" in payload
     assert payload["nci_reference"]["observed_nci_class"] == "Non-functional"
 
     for bad in ["E2X", "R175R", "K132fs", "Y500C", ""]:
@@ -59,7 +60,7 @@ def test_functional_analysis_and_mutations_workflows():
     post_ok = client.post("/functional-analysis", data={"mutation": "V147L"})
     assert post_ok.status_code == 200
     assert b"V147L" in post_ok.data
-    assert b"Class Probabilities" in post_ok.data
+    assert b"Model Output Scores" in post_ok.data
 
     post_bad = client.post("/functional-analysis", data={"mutation": "E2X"})
     assert post_bad.status_code == 200
